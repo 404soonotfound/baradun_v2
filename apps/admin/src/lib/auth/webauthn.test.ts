@@ -128,6 +128,10 @@ describe("오류 분류", () => {
     [{ code: "WebAuthnChallengeNotFoundException" }, "cancelled"],
     [{ code: "WebAuthnOriginNotAllowedException" }, "unavailable"],
     [{ code: "WebAuthnRelyingPartyMismatchException" }, "unavailable"],
+    [{ code: "WebAuthnNotEnabledException" }, "unavailable"],
+    [{ code: "WebAuthnCredentialNotSupportedException" }, "authenticator"],
+    // 모르는 WebAuthn 오류를 주소 문제로 단정하지 않음(알 수 없는 오류로 안내)
+    [{ code: "WebAuthnSomethingNewException" }, null],
   ])("%o → %s", (error, expected) => {
     expect(passkeyFailureOf(error)).toBe(expected);
   });
