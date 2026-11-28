@@ -375,6 +375,9 @@ export function LoginFlow({
 
   const onPassword = (e: FormEvent) => {
     e.preventDefault();
+    // 앞서 실패한 패스키 안내가 비밀번호 결과와 함께 남지 않게 지움
+    setPasskeyNotice(null);
+    setEmailError(null);
     if (!email.trim() || !password) {
       setView({ kind: "form", error: t.login.required });
       return;
@@ -398,7 +401,10 @@ export function LoginFlow({
 
   // 패스키 로그인(운영자만). 이메일로 그 계정의 패스키 확인을 시작함(사용자 풀이 이메일을 사용자 이름으로 씀)
   const onPasskey = () => {
+    if (busy) return;
     setPasskeyNotice(null);
+    // 앞서 실패한 비밀번호 안내가 패스키 결과와 함께 남지 않게 지움
+    setView({ kind: "form", error: null });
     if (!email.trim()) {
       setEmailError(t.login.passkeyEmailRequired);
       return;

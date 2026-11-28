@@ -348,10 +348,11 @@ function PasskeySection() {
 
   useEffect(() => {
     let alive = true;
+    // 토큰을 못 받아도(다시 로그인 필요·갱신 실패) '불러오는 중'에 멈추지 않고 실패 안내 → 다시 불러오기
     void (async () => {
-      const access = await session.accessToken();
-      if (!access || !alive) return;
       try {
+        const access = await session.accessToken();
+        if (!access) throw new Error("no access token");
         const items = await listPasskeys(access);
         if (alive) setList(items);
       } catch {
