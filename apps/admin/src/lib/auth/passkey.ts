@@ -4,6 +4,7 @@ import {
   type AuthenticationResult,
   type Fetcher,
 } from "./cognito-api";
+import { PASSKEY_ADD_RECENT_AUTH_MS } from "./policy";
 import type { Tokens } from "./srp";
 import {
   assertionToJson,
@@ -131,6 +132,16 @@ export async function registerPasskey(
     { AccessToken: accessToken, Credential: registrationToJson(credential) },
     fetcher,
   );
+}
+
+// 패스키를 더할 만큼 최근에 로그인했는지. 시계가 거꾸로 가 있으면(미래 시각) 최근으로 보지 않음
+export function recentlySignedIn(
+  authTimeMs: number,
+  nowMs: number,
+  windowMs: number = PASSKEY_ADD_RECENT_AUTH_MS,
+): boolean {
+  const elapsed = nowMs - authTimeMs;
+  return elapsed >= 0 && elapsed <= windowMs;
 }
 
 export interface Passkey {
