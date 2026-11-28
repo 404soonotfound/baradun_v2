@@ -3,11 +3,27 @@ import { CognitoError } from "./cognito-api";
 import {
   deletePasskey,
   listPasskeys,
+  recentlySignedIn,
   registerPasskey,
   signInWithPasskey,
   type CredentialCreator,
   type CredentialGetter,
 } from "./passkey";
+
+describe("패스키 추가 전 최근 로그인 확인", () => {
+  const now = Date.UTC(2026, 10, 29, 3);
+  const minute = 60 * 1000;
+
+  it("로그인한 지 10분까지는 추가할 수 있다", () => {
+    expect(recentlySignedIn(now - 10 * minute, now)).toBe(true);
+    expect(recentlySignedIn(now, now)).toBe(true);
+  });
+
+  it("10분이 지났거나 최초 인증 시각이 미래면 다시 로그인해야 한다", () => {
+    expect(recentlySignedIn(now - 10 * minute - 1, now)).toBe(false);
+    expect(recentlySignedIn(now + minute, now)).toBe(false);
+  });
+});
 
 // 패스키 로그인·등록 Cognito 호출 (GH-572). 브라우저 패스키 창과 Cognito 응답은 가짜
 

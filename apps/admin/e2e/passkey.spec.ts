@@ -260,8 +260,21 @@ function passkeyAccountScript(state: {
   };
 }
 
-async function openAccount(page: Page, handler: CognitoHandler) {
-  await mockCognito(page, srpScript({ email: OPS, after: "tokens" }), handler);
+// authTime: 최초 인증 시각(초). 패스키 추가의 '최근 로그인' 확인을 시험할 때만
+async function openAccount(
+  page: Page,
+  handler: CognitoHandler,
+  authTime?: number,
+) {
+  const calls = await mockCognito(
+    page,
+    srpScript({
+      email: OPS,
+      after: "tokens",
+      ...(authTime !== undefined ? { authTime } : {}),
+    }),
+    handler,
+  );
   await mockOps(page, ME_OK);
   await openLogin(page);
   await page.getByLabel("이메일").fill(OPS);
@@ -271,6 +284,7 @@ async function openAccount(page: Page, handler: CognitoHandler) {
   await openAccountMenu(page);
   await page.getByRole("link", { name: "내 계정" }).click();
   await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
+  return calls;
 }
 
 test.describe("내 계정 패스키", () => {
@@ -332,6 +346,52 @@ test.describe("내 계정 패스키", () => {
     await expect(
       page.getByRole("list", { name: "등록한 패스키" }),
     ).toContainText("이름 없는 패스키");
+  });
+
+  test("로그인한 지 10분이 지났으면 다시 로그인하게 하고, 다시 로그인하면 내 계정으로 돌아온다", async ({
+    page,
+  }) => {
+    const twentyMinutesAgo = Math.floor(Date.now() / 1000) - 20 * 60;
+    const calls = await openAccount(
+      page,
+      passkeyAccountScript({ items: [] }),
+      twentyMinutesAgo,
+    );
+
+    await page.getByRole("button", { name: "이 기기에 패스키 추가" }).click();
+    await expect(
+      page.getByText("다시 로그인한 뒤 추가할 수 있어요"),
+    ).toBeVisible();
+    // 브라우저 패스키 창도, Cognito 등록 시작도 부르지 않음
+    expect(calls.map((c) => c.target)).not.toContain(
+      "StartWebAuthnRegistration",
+    );
+    await expectNoA11yViolations(page);
+
+    await page.getByRole("button", { name: "다시 로그인하기" }).click();
+    await expect(
+      page.getByRole("heading", { name: "운영자 로그인" }),
+    ).toBeVisible();
+    await page.getByLabel("이메일").fill(OPS);
+    await page.getByLabel("비밀번호", { exact: true }).fill("test-password-1");
+    await page.getByRole("button", { name: "다음" }).click();
+    await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
+  });
+
+  test("등록 날짜가 없는 패스키도 지우기 확인 문구가 끊기지 않는다", async ({
+    page,
+  }) => {
+    await openAccount(
+      page,
+      passkeyAccountScript({
+        items: [{ CredentialId: "a1" } as unknown as Item],
+      }),
+    );
+    await page.getByRole("button", { name: "이름 없는 패스키 지우기" }).click();
+    await expect(page.getByRole("dialog")).toContainText(
+      "지울 패스키: 이름 없는 패스키",
+    );
+    await expect(page.getByRole("dialog")).not.toContainText(" · ");
   });
 
   test("다른 운영자의 2단계 인증 초기화 확인 창은 패스키가 남는다고 알린다", async ({
