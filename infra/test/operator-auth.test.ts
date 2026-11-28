@@ -3,7 +3,7 @@ import { OPERATOR_POOL_NAME, SAMPLE_POOL_NAME } from "../lib/settings";
 import { template } from "./stack-template";
 
 // 운영자 로그인 사용자 풀 (BRD-145, 결정 기록 D16-A1·A3~A8, 아키텍처 18.2)
-// 운영자 풀(MFA 필수)과 샘플 풀(MFA 없음)로 나눔(D16-A7 실증, 2026-11-03)
+// 운영자 풀(MFA 필수, 패스키 GH-572)과 샘플 풀(MFA 없음)로 나눔(D16-A7 실증, 2026-11-03)
 
 type Resource = {
   Properties: Record<string, any>;
@@ -136,6 +136,45 @@ describe("MFA", () => {
   });
 });
 
+// 패스키(GH-572): 운영자 풀만. 사용자 확인(Face ID·Touch ID 등) 패스키를 MFA로 인정
+describe("패스키", () => {
+  it("운영자 풀은 비밀번호와 패스키를 첫 요소로 허용한다", () => {
+    const p = pool(OPERATOR_POOL_NAME).resource.Properties;
+    expect(p.Policies.SignInPolicy).toEqual({
+      AllowedFirstAuthFactors: ["PASSWORD", "WEB_AUTHN"],
+    });
+  });
+
+  it("사용자 확인을 거친 패스키만 받고, 그 패스키를 MFA로 인정한다", () => {
+    const p = pool(OPERATOR_POOL_NAME).resource.Properties;
+    expect(p.WebAuthnUserVerification).toBe("required");
+    // MFA 필수 풀에서 패스키를 첫 요소로 허용하면 Cognito가 이 값만 받음(SINGLE_FACTOR 거부, 2026-11-29 실증)
+    expect(p.WebAuthnFactorConfiguration).toBe(
+      "MULTI_FACTOR_WITH_USER_VERIFICATION",
+    );
+  });
+
+  it("RP ID는 운영자 사이트 도메인이고, 도메인이 없으면 넣지 않는다", () => {
+    expect(
+      pool(OPERATOR_POOL_NAME).resource.Properties.WebAuthnRelyingPartyID,
+    ).toEqual({
+      "Fn::If": [
+        "HasAdminSiteDomain",
+        { Ref: "AdminSiteDomainName" },
+        { Ref: "AWS::NoValue" },
+      ],
+    });
+  });
+
+  it("샘플 풀은 패스키를 쓰지 않는다", () => {
+    const p = pool(SAMPLE_POOL_NAME).resource.Properties;
+    expect(p.Policies.SignInPolicy).toBeUndefined();
+    expect(p.WebAuthnRelyingPartyID).toBeUndefined();
+    expect(p.WebAuthnUserVerification).toBeUndefined();
+    expect(p.WebAuthnFactorConfiguration).toBeUndefined();
+  });
+});
+
 describe("관리자 앱 클라이언트", () => {
   it("풀마다 하나씩이다", () => {
     template.resourceCountIs("AWS::Cognito::UserPoolClient", 2);
@@ -147,16 +186,28 @@ describe("관리자 앱 클라이언트", () => {
     }
   });
 
-  it("비밀값 없이 SRP 로그인만 허락하고 OAuth·호스팅 UI를 쓰지 않는다", () => {
+  it("비밀값 없이 SRP 로그인을 허락하고 OAuth·호스팅 UI를 쓰지 않는다", () => {
     for (const name of POOL_NAMES) {
       const c = belongingTo("AWS::Cognito::UserPoolClient", name)[0]!
         .Properties;
       expect(c.GenerateSecret, name).toBe(false);
-      expect(c.ExplicitAuthFlows, name).toEqual(["ALLOW_USER_SRP_AUTH"]);
+      expect(c.ExplicitAuthFlows, name).toContain("ALLOW_USER_SRP_AUTH");
       expect(c.AllowedOAuthFlowsUserPoolClient, name).toBe(false);
       expect(c.AllowedOAuthFlows, name).toBeUndefined();
       expect(c.CallbackURLs, name).toBeUndefined();
     }
+  });
+
+  it("선택 기반 로그인(패스키)은 운영자 풀 클라이언트에만 켠다", () => {
+    expect(
+      belongingTo("AWS::Cognito::UserPoolClient", OPERATOR_POOL_NAME)[0]!
+        .Properties.ExplicitAuthFlows.slice()
+        .sort(),
+    ).toEqual(["ALLOW_USER_AUTH", "ALLOW_USER_SRP_AUTH"]);
+    expect(
+      belongingTo("AWS::Cognito::UserPoolClient", SAMPLE_POOL_NAME)[0]!
+        .Properties.ExplicitAuthFlows,
+    ).toEqual(["ALLOW_USER_SRP_AUTH"]);
   });
 
   it("access·ID 15분, refresh 8시간 + rotation이다", () => {
