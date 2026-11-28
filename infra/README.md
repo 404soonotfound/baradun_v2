@@ -783,14 +783,14 @@ node tools/republish/republish.mjs --function <PublisherFunctionName> --version 
 
 `OperatorAuth`가 Cognito 사용자 풀 두 개와 각 관리자 앱 클라이언트, 권한 그룹을 만듭니다. 기준은 결정 기록 D15-3·D16-A1~A9, 아키텍처 18.2입니다.
 
-| 풀        | 이름                  | MFA              | 그룹                          | 계정               |
-| --------- | --------------------- | ---------------- | ----------------------------- | ------------------ |
-| 운영자 풀 | `BaradunV2-Operators` | 필수(인증 앱만)  | `viewer`·`editor`·`publisher` | 실제 운영자        |
-| 샘플 풀   | `BaradunV2-Sample`    | 없음(비밀번호만) | `sample`                      | 읽기 전용 샘플 1개 |
+| 풀        | 이름                  | MFA                                   | 그룹                          | 계정               |
+| --------- | --------------------- | ------------------------------------- | ----------------------------- | ------------------ |
+| 운영자 풀 | `BaradunV2-Operators` | 필수(인증 앱 또는 사용자 확인 패스키) | `viewer`·`editor`·`publisher` | 실제 운영자        |
+| 샘플 풀   | `BaradunV2-Sample`    | 없음(비밀번호만)                      | `sample`                      | 읽기 전용 샘플 1개 |
 
 - 풀을 나눈 이유: 2026-11-03 실증에서 서울 리전 토큰에 `amr`·`acr`이 없었습니다(인증 앱 로그인·비밀번호만 로그인 모두). 한 풀(MFA 선택)로는 운영 API가 현재 세션의 인증 앱 사용을 확인할 수 없어 D16-A7대로 풀을 나눴습니다(I01 채택). 운영자 풀은 MFA 필수라 그 풀이 발급한 토큰은 인증 앱을 거친 것입니다. 운영 API(BRD-146)는 발급자(`iss`)로 풀을 구분하고, 샘플 풀 토큰은 sub 허용 목록·허용 기간·허용 endpoint로 다시 검사합니다(D16-A8).
 - 두 풀 공통: Essentials 플랜, 초대(AdminCreateUser)로만 계정 생성, 이메일로 로그인, 비밀번호 12자 이상·숫자 포함·최근 5개 재사용 금지, 임시 비밀번호 7일, 이메일 변경은 새 주소 확인 전까지 원래 주소 유지. 문자 인증·Lambda 트리거·SES·호스팅 UI는 없습니다. 잠금은 Cognito 기본 동작입니다.
-- 클라이언트(풀마다 하나): 비밀값 없음, SRP 로그인만, access·ID 15분, refresh 8시간 + rotation(재전송 유예 0초), 사용자가 쓸 수 있는 속성은 `locale`뿐. rotation을 켜면 Cognito는 refresh마다 새 8시간을 주므로, 최초 인증 8시간 상한은 운영 API가 `auth_time`으로 강제합니다.
+- 클라이언트(풀마다 하나): 비밀값 없음, SRP 로그인(운영자 풀은 패스키용 선택 기반 로그인도 켬, 아래 '패스키'), access·ID 15분, refresh 8시간 + rotation(재전송 유예 0초), 사용자가 쓸 수 있는 속성은 `locale`뿐. rotation을 켜면 Cognito는 refresh마다 새 8시간을 주므로, 최초 인증 8시간 상한은 운영 API가 `auth_time`으로 강제합니다.
 - 두 풀 모두 삭제 보호 + RETAIN입니다. 스택에서 빠지거나 교체돼도 계정이 남습니다.
 - 계정·비밀번호는 코드·저장소·로그에 넣지 않습니다. 계정은 배포 뒤 아래 명령으로 만듭니다.
 
@@ -831,7 +831,33 @@ aws cognito-idp admin-add-user-to-group --region ap-northeast-2 --user-pool-id <
 - 샘플: 샘플 풀 · `sample`. 실증·시연이 끝나면 꺼 둡니다(D16-A8: 시연 기간에만 켬): `aws cognito-idp admin-disable-user --region ap-northeast-2 --user-pool-id <샘플 풀 ID> --username <샘플 이메일>`
 - 풀 분리 전 운영자 풀에 만든 샘플 계정은 분리 배포 뒤 지웁니다(`sample` 그룹이 없어져 권한도 없음): `aws cognito-idp admin-delete-user --region ap-northeast-2 --user-pool-id <운영자 풀 ID> --username <샘플 이메일>`
 
-인증 앱 분실 때 초기화(D16-A9)는 본인 확인 뒤 `AdminDeleteSoftwareToken` 기반 절차로 하고 감사 기록을 남깁니다. 운영자 풀은 MFA 필수라 초기화한 계정은 다음 로그인에서 인증 앱을 다시 등록합니다. 자세한 절차는 운영 문서에 둡니다(이 범위 아님).
+인증 앱 분실 때 초기화(D16-A9)는 본인 확인 뒤 `AdminDeleteSoftwareToken` 기반 절차로 하고 감사 기록을 남깁니다. 운영자 풀은 MFA 필수라 초기화한 계정은 다음 로그인에서 인증 앱을 다시 등록합니다. 초기화는 패스키를 지우지 않습니다(아래 '패스키'). 자세한 절차는 운영 문서에 둡니다(이 범위 아님).
+
+### 패스키 (GH-572)
+
+운영자는 Face ID·Touch ID 같은 기기 잠금(패스키)으로 비밀번호와 인증 앱 코드 없이 로그인할 수 있습니다. 패스키는 로그인한 뒤 운영자 사이트 '내 계정'에서 등록합니다. 샘플 풀에는 없습니다.
+
+| 설정                                     | 값                                           | 이유                                                                    |
+| ---------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
+| 첫 요소(`Policies.SignInPolicy`)         | `PASSWORD`·`WEB_AUTHN`                       | 패스키는 다른 첫 요소와 함께만 허용됩니다                               |
+| `WebAuthnUserVerification`               | `required`                                   | 기기 잠금 해제(생체·PIN)를 거친 패스키만 받습니다                       |
+| `WebAuthnFactorConfiguration`            | `MULTI_FACTOR_WITH_USER_VERIFICATION`        | 사용자 확인 패스키를 MFA로 인정합니다. MFA 필수 풀에서는 이 값만 됩니다 |
+| `WebAuthnRelyingPartyID`                 | `AdminSiteDomainName`(비어 있으면 넣지 않음) | 패스키는 이 도메인에서만 쓰입니다                                       |
+| 운영자 풀 클라이언트 `ExplicitAuthFlows` | `ALLOW_USER_SRP_AUTH`·`ALLOW_USER_AUTH`      | 패스키 로그인은 선택 기반 로그인(`USER_AUTH`)으로만 됩니다              |
+
+2026-11-29에 임시 풀·임시 스택으로 확인한 사실입니다(운영자 풀은 건드리지 않았습니다).
+
+- **로그인**: MFA 필수 풀에서 패스키로 로그인하면 인증 앱 코드를 다시 묻지 않고 토큰이 나옵니다. 사용자 확인 없는 서명, 다른 출처, 다른 RP ID 서명은 거부됩니다.
+- **갱신**: 지금 운영자 풀과 같은 설정의 스택에 이 변경을 갱신으로 적용하면 `UPDATE_COMPLETE`이고 풀은 교체되지 않습니다. 바뀌는 속성은 모두 CloudFormation 'No interruption'입니다.
+- **계정 노출**: 패스키가 없는 계정과 없는 이메일로 패스키 로그인을 시작하면 둘 다 `SELECT_CHALLENGE`가 옵니다. 운영자 사이트는 둘을 같은 문구로 안내합니다.
+- **평문 경로**: `ALLOW_USER_AUTH`는 비밀번호 평문(`PASSWORD`) 로그인도 함께 엽니다. SRP만 남기는 설정은 없습니다. 운영자 사이트는 비밀번호를 계속 SRP로만 보냅니다. 평문 경로도 비밀번호 뒤에 인증 앱 코드를 묻습니다.
+- **토큰 값**: 토큰의 `amr`은 패스키 로그인이 `["swk"]`, 비밀번호+인증 앱이 `["mfa","otp","pwd"]`입니다. 이 값은 임시 풀에서만 봤습니다. 운영 API는 지금처럼 발급자(`iss`)로만 판정합니다.
+
+알아 둘 점:
+
+- **초기화가 지우지 않음**: 관리자용 패스키 API가 없어 '다른 운영자의 2단계 인증 초기화'는 인증 앱만 지웁니다. 기기를 잃은 운영자는 다른 기기에서 로그인해 내 계정에서 그 패스키를 지웁니다. 로그인할 기기가 없으면 운영 책임자가 계정을 끕니다: `aws cognito-idp admin-disable-user --region ap-northeast-2 --user-pool-id <운영자 풀 ID> --username <이메일>`
+- **도메인 밖에서는 안 됨**: 패스키는 `AdminSiteDomainName` 도메인에서만 쓰입니다. CloudFront 기본 주소로 열면 등록·로그인이 거부되고 비밀번호 로그인만 됩니다.
+- **검사 경고 확인 처리**: CDK 검사기는 `AdminSiteDomainName` 기본값(빈 값)을 `Fn::If` 참 쪽에 넣어 RP ID 길이 0으로 봅니다(F3033). `infra/cdk.json`이 검사 경고를 오류로 바꾸므로 운영자 풀의 이 규칙만 확인 처리했습니다. 빈 값이면 조건이 거짓이라 속성이 빠집니다.
 
 ### 실증
 
