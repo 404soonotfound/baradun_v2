@@ -265,7 +265,14 @@ export class BaradunStack extends Stack {
     });
 
     // 운영자 풀(MFA 필수)·샘플 풀과 각 앱 클라이언트·권한 그룹 (BRD-145). 계정은 배포 뒤 콘솔·CLI로 초대
-    const operatorAuth = new OperatorAuth(this, "OperatorAuth");
+    // 패스키 RP ID는 운영자 사이트 도메인(GH-572). 도메인이 없으면 넣지 않음
+    const operatorAuth = new OperatorAuth(this, "OperatorAuth", {
+      passkeyRelyingPartyId: Fn.conditionIf(
+        hasAdminSiteDomain.logicalId,
+        adminSiteDomainName.valueAsString,
+        Aws.NO_VALUE,
+      ).toString(),
+    });
 
     // 운영 API 함수 /ops/* (BRD-146). 함수 URL은 운영자 사이트 배포의 /ops/*로만 부름(OAC)
     const opsApi = new OpsApi(this, "OpsApi", {
