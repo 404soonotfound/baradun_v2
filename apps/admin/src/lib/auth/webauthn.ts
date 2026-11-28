@@ -35,10 +35,10 @@ export interface RequestOptionsJson {
 }
 
 export function toBase64Url(buffer: ArrayBuffer | ArrayBufferView): string {
-  const bytes =
-    buffer instanceof ArrayBuffer
-      ? new Uint8Array(buffer)
-      : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  // instanceof ArrayBuffer는 다른 realm(iframe·시험 환경)의 버퍼를 놓치므로 isView로 가름
+  const bytes = ArrayBuffer.isView(buffer)
+    ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+    : new Uint8Array(buffer);
   let text = "";
   for (const b of bytes) text += String.fromCharCode(b);
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -176,6 +176,8 @@ export function passkeyFailureOf(error: unknown): PasskeyFailure | null {
   const code = String((error as { code?: unknown }).code ?? "");
   if (code === "NoPasskeyChallenge") return "cancelled";
   if (code === "PasskeyUnsupported") return "unsupported";
+  // 등록 챌린지가 만료되거나 없음(확인 창을 오래 둠) → 시간 초과로 안내
+  if (code === "WebAuthnChallengeNotFoundException") return "cancelled";
   if (code.startsWith("WebAuthn")) return "unavailable";
   switch (name) {
     case "NotAllowedError":
