@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   lazy,
@@ -14,6 +14,7 @@ import {
 } from "react";
 import { POOLS, type PoolConfig, type PoolKind } from "@/lib/auth/config";
 import { authFailureOf, type AuthFailure } from "@/lib/auth/errors";
+import { signInWithPasskey } from "@/lib/auth/passkey";
 import { useAuthSession, useSessionSnapshot } from "@/lib/auth/provider";
 import { peekReturnTo, takeReturnTo } from "@/lib/auth/return-to";
 import type { SignOutReason } from "@/lib/auth/session";
@@ -24,6 +25,7 @@ import {
   type SignInStep,
   type Tokens,
 } from "@/lib/auth/srp";
+import { passkeyFailureOf, passkeySupported } from "@/lib/auth/webauthn";
 import { messages } from "@/lib/messages";
 import { CodeInput, Field, PasswordRules, passwordChecks } from "./fields";
 import { QrCode, qrShape, type QrShape } from "./qr-code";
@@ -32,7 +34,8 @@ import { AuthShell, Button, Notice, TextLink } from "./ui";
 
 // 로그인 흐름 (BRD-148, 캔버스 V26·V27·V28, F2)
 // 운영자: 비밀번호 → 인증 앱 코드(처음이면 새 비밀번호 → 인증 앱 등록) → 운영 홈
-// 데모(/login/demo/, D17-2): 비밀번호(처음이면 새 비밀번호) → 운영 홈. 2단계 없음
+//   또는 이메일 → 패스키(Face ID·Touch ID 등 기기 잠금) → 운영 홈(GH-572). 패스키는 내 계정에서 등록한 뒤에만
+// 데모(/login/demo/, D17-2): 비밀번호(처음이면 새 비밀번호) → 운영 홈. 2단계 없음, 패스키 없음
 // 틀린 이메일·비밀번호는 계정이 있는지와 상관없이 같은 문구. 잠금은 남은 시간·횟수를 보여 주지 않음(D16-A5)
 
 const t = messages;
@@ -195,6 +198,37 @@ export function LoginConfigError({
 
 const noopSubscribe = () => () => {};
 
+type PasskeyNotice = { readonly title: string; readonly body: string };
+
+// 패스키 로그인 실패 → 안내(무슨 일 → 다음 행동). 잠금은 화면을 바꾸므로 null
+function passkeyNoticeOf(error: unknown): PasskeyNotice | null {
+  switch (passkeyFailureOf(error)) {
+    case "unsupported":
+      return {
+        title: t.login.passkeyUnsupportedTitle,
+        body: t.login.passkeyUnsupported,
+      };
+    case "unavailable":
+      return {
+        title: t.login.passkeyUnavailableTitle,
+        body: t.login.passkeyUnavailable,
+      };
+    case "cancelled":
+    case "exists":
+      return { title: t.login.passkeyFailedTitle, body: t.login.passkeyFailed };
+  }
+  const failure = authFailureOf(error);
+  if (failure === "locked") return null;
+  // 서명 검증 실패(NotAuthorizedException)도 계정이 있는지 드러내지 않게 같은 안내
+  return {
+    title: t.login.passkeyFailedTitle,
+    body:
+      failure === "wrong_credentials"
+        ? t.login.passkeyFailed
+        : failureText(failure),
+  };
+}
+
 export function LoginFlow({
   pool,
   initialResolved,
@@ -226,6 +260,17 @@ export function LoginFlow({
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [showKey, setShowKey] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyNotice, setPasskeyNotice] = useState<PasskeyNotice | null>(
+    null,
+  );
+  // 정적 HTML·첫 hydration에서는 지원한다고 두어 '쓸 수 없음' 안내가 잠깐 보이지 않게 함
+  const canPasskey = useSyncExternalStore(
+    noopSubscribe,
+    passkeySupported,
+    () => true,
+  );
 
   // 새 탭으로 로그인 화면을 열면 같은 풀로 로그인한 탭에서 넘겨받음(데모 주소는 데모 탭만)
   useEffect(() => {
@@ -351,9 +396,34 @@ export function LoginFlow({
     });
   };
 
+  // 패스키 로그인(운영자만). 이메일로 그 계정의 패스키 확인을 시작함(사용자 풀이 이메일을 사용자 이름으로 씀)
+  const onPasskey = () => {
+    setPasskeyNotice(null);
+    if (!email.trim()) {
+      setEmailError(t.login.passkeyEmailRequired);
+      return;
+    }
+    setEmailError(null);
+    void run(async () => {
+      setPasskeyBusy(true);
+      try {
+        const tokens = await signInWithPasskey(config.clientId, email.trim());
+        setPassword("");
+        finish(tokens);
+      } catch (error) {
+        const notice = passkeyNoticeOf(error);
+        if (notice) setPasskeyNotice(notice);
+        else setView({ kind: "locked" });
+      } finally {
+        setPasskeyBusy(false);
+      }
+    });
+  };
+
   const backToForm = () => {
     setCode("");
     setPassword("");
+    setPasskeyNotice(null);
     setView({ kind: "form", error: null });
   };
 
@@ -379,8 +449,12 @@ export function LoginFlow({
               type="email"
               autoComplete="username"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError(null);
+              }}
               required
+              error={emailError}
             />
             <Field
               label={t.login.password}
@@ -397,9 +471,45 @@ export function LoginFlow({
               }
             />
             <Button type="submit" disabled={busy}>
-              {busy ? t.common.working : t.login.submit}
+              {busy && !passkeyBusy ? t.common.working : t.login.submit}
             </Button>
           </form>
+          {pool === "operator" && (
+            <div className="flex flex-col gap-3">
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-3 text-label-s text-text-muted"
+              >
+                <span className="h-px flex-1 bg-border-default" />
+                {t.login.or}
+                <span className="h-px flex-1 bg-border-default" />
+              </div>
+              {passkeyNotice && (
+                <Notice tone="fail" title={passkeyNotice.title} role="alert">
+                  {passkeyNotice.body}
+                </Notice>
+              )}
+              {canPasskey ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="gap-2"
+                  disabled={busy}
+                  onClick={onPasskey}
+                >
+                  <KeyRound aria-hidden="true" size={16} strokeWidth={1.8} />
+                  {passkeyBusy ? t.common.working : t.login.passkey}
+                </Button>
+              ) : (
+                <Notice tone="neutral" title={t.login.passkeyUnsupportedTitle}>
+                  {t.login.passkeyUnsupported}
+                </Notice>
+              )}
+              <p className="text-label-s text-text-muted">
+                {t.login.passkeyHint}
+              </p>
+            </div>
+          )}
           {localDev}
         </AuthShell>
       );

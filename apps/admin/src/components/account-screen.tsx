@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, LogOut } from "lucide-react";
+import { Check, KeyRound, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
+  useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -22,8 +24,15 @@ import {
   type MfaResetOutcome,
 } from "@/lib/account";
 import { authFailureOf } from "@/lib/auth/errors";
+import {
+  deletePasskey,
+  listPasskeys,
+  registerPasskey,
+  type Passkey,
+} from "@/lib/auth/passkey";
 import { useAuthSession, useSessionSnapshot } from "@/lib/auth/provider";
 import { otpauthUri } from "@/lib/auth/srp";
+import { passkeyFailureOf, passkeySupported } from "@/lib/auth/webauthn";
 import { fill, messages } from "@/lib/messages";
 import { roleLabel } from "@/lib/roles";
 import { setTheme, THEMES, useTheme, type Theme } from "@/lib/theme";
@@ -35,7 +44,7 @@ import { QrCode, qrShape, type QrShape } from "./qr-code";
 import { Button, Notice } from "./ui";
 
 // 내 계정 (BRD-148, 캔버스 V24·VM18, D16-A4·A9·A10)
-// - 비밀번호 바꾸기·인증 앱 다시 등록은 운영자만. 데모 계정은 바꾸지 않음(읽기 전용)
+// - 비밀번호 바꾸기·인증 앱 다시 등록·패스키(GH-572)는 운영자만. 데모 계정은 바꾸지 않음(읽기 전용)
 // - 이름·로그인한 기기 목록·알림 받는 곳은 이번 범위가 아님(이름 속성 쓰기 없음, 기기 추적 끔, 인프라 설정)
 // - 모든 기기에서 로그아웃: refresh token을 모두 무효로 함. 이미 받은 access token은 최대 15분 남음
 // - 다른 운영자의 2단계 인증 초기화(#335, D16-A9, 사용자 결정 2026-11-13): 운영자 계정이면 역할과 상관없이.
@@ -283,6 +292,225 @@ function TotpSection({
         </Button>
       </div>
     </form>
+  );
+}
+
+const pk = t.account.passkey;
+const noopSubscribe = () => () => {};
+
+// 등록 날짜는 KST 날짜만(구현 제안 I09)
+function passkeyDate(ms: number): string {
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).format(new Date(ms));
+}
+
+function addFailureText(error: unknown): string {
+  switch (passkeyFailureOf(error)) {
+    case "cancelled":
+      return pk.cancelled;
+    case "exists":
+      return pk.exists;
+    case "unavailable":
+      return pk.unavailable;
+    case "unsupported":
+      return pk.unsupported;
+  }
+  const failure = authFailureOf(error);
+  if (failure === "network") return t.common.network;
+  if (failure === "limit_exceeded") return t.common.limit;
+  return t.common.unknown;
+}
+
+// 패스키(GH-572): 등록한 목록 · 이 기기에 추가 · 지우기
+// - 목록·등록·삭제는 로그인한 운영자 본인의 access token으로만(관리자용 패스키 API 없음)
+// - 다른 운영자의 2단계 인증 초기화는 인증 앱만 지우고 패스키는 남김 → 기기를 잃으면 본인이 다른 기기에서 지움
+// - 목록을 못 불러와도 추가는 할 수 있게 둠(등록은 목록과 따로 돎)
+function PasskeySection() {
+  const session = useAuthSession();
+  const supported = useSyncExternalStore(
+    noopSubscribe,
+    passkeySupported,
+    () => true,
+  );
+  const [list, setList] = useState<Passkey[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{
+    tone: "neutral" | "fail";
+    text: string;
+  } | null>(null);
+  const [target, setTarget] = useState<Passkey | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const access = await session.accessToken();
+      if (!access || !alive) return;
+      try {
+        const items = await listPasskeys(access);
+        if (alive) setList(items);
+      } catch {
+        if (alive) setLoadError(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [session, reload]);
+
+  const refresh = () => {
+    setLoadError(false);
+    setList(null);
+    setReload((n) => n + 1);
+  };
+
+  const add = () => {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    void (async () => {
+      const access = await session.accessToken();
+      if (!access) return;
+      try {
+        await registerPasskey(access);
+        setNotice({ tone: "neutral", text: pk.added });
+        refresh();
+      } catch (err) {
+        setNotice({ tone: "fail", text: addFailureText(err) });
+      }
+    })().finally(() => setBusy(false));
+  };
+
+  const remove = () => {
+    if (!target || busy) return;
+    const removing = target;
+    setBusy(true);
+    setNotice(null);
+    void (async () => {
+      const access = await session.accessToken();
+      if (!access) return;
+      try {
+        await deletePasskey(access, removing.id);
+        setList((items) => items?.filter((p) => p.id !== removing.id) ?? null);
+        setNotice({ tone: "neutral", text: pk.deleted });
+      } catch {
+        setNotice({ tone: "fail", text: pk.deleteFailed });
+      } finally {
+        setTarget(null);
+      }
+    })().finally(() => setBusy(false));
+  };
+
+  const nameOf = (p: Passkey) => p.name ?? pk.unnamed;
+
+  return (
+    <>
+      {notice && (
+        <Notice
+          tone={notice.tone}
+          title={notice.text}
+          role={notice.tone === "fail" ? "alert" : "status"}
+        />
+      )}
+      {loadError ? (
+        <Notice tone="fail" title={pk.loadFailed} role="alert">
+          <Button
+            variant="secondary"
+            size="small"
+            className="mt-2"
+            onClick={refresh}
+          >
+            {pk.retry}
+          </Button>
+        </Notice>
+      ) : list === null ? (
+        <p role="status" className="text-body text-text-muted">
+          {pk.loading}
+        </p>
+      ) : list.length === 0 ? (
+        <p className="text-body text-text-muted">{pk.empty}</p>
+      ) : (
+        <ul
+          aria-label={pk.listLabel}
+          className="border-t border-border-default"
+        >
+          {list.map((item) => (
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-4 border-b border-border-default py-2.5"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-body font-medium break-words text-text-default">
+                  {nameOf(item)}
+                </p>
+                {item.createdAtMs !== null && (
+                  <p className="text-caption text-text-muted">
+                    {fill(pk.createdAt, {
+                      date: passkeyDate(item.createdAtMs),
+                    })}
+                  </p>
+                )}
+              </div>
+              <Button
+                variant="secondary"
+                size="small"
+                aria-label={fill(pk.deleteLabel, { name: nameOf(item) })}
+                disabled={busy}
+                onClick={() => setTarget(item)}
+              >
+                {pk.delete}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {supported ? (
+        <div>
+          <Button
+            variant="secondary"
+            size="small"
+            className="gap-1.5"
+            disabled={busy}
+            onClick={add}
+          >
+            <KeyRound aria-hidden="true" size={14} strokeWidth={1.8} />
+            {pk.add}
+          </Button>
+        </div>
+      ) : (
+        <Notice tone="neutral" title={pk.unsupported} />
+      )}
+      {target && (
+        <ConfirmDialog
+          titleId="passkey-delete-title"
+          title={pk.confirmTitle}
+          confirmLabel={pk.confirm}
+          cancelLabel={t.account.cancel}
+          confirmDisabled={false}
+          busy={busy}
+          tone="danger"
+          onConfirm={remove}
+          onClose={() => setTarget(null)}
+        >
+          <p>
+            {fill(pk.confirmTarget, {
+              name: nameOf(target),
+              date:
+                target.createdAtMs !== null
+                  ? passkeyDate(target.createdAtMs)
+                  : "",
+            })}
+          </p>
+          <p>{pk.confirmBody}</p>
+          <p>{pk.confirmDevice}</p>
+        </ConfirmDialog>
+      )}
+    </>
   );
 }
 
@@ -545,17 +773,16 @@ function AccountBody() {
           <Section title={t.account.mfa} hint={t.account.mfaHint}>
             <TotpSection token={token} email={snapshot.email ?? ""} />
           </Section>
+          <Section title={pk.title} hint={pk.hint}>
+            <PasskeySection />
+          </Section>
         </>
       )}
       <Section title={t.account.theme} hint={t.account.themeHint}>
         <ThemeSection />
       </Section>
       {snapshot.pool !== "demo" && (
-        <Section
-          title={r.title}
-          badge={r.operatorLeadOnly}
-          hint={r.hint}
-        >
+        <Section title={r.title} badge={r.operatorLeadOnly} hint={r.hint}>
           <MfaResetSection token={token} myEmail={snapshot.email ?? ""} />
         </Section>
       )}
