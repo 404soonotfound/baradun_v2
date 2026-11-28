@@ -125,6 +125,7 @@ describe("오류 분류", () => {
     [new DOMException("x", "NotSupportedError"), "unsupported"],
     [{ code: "NoPasskeyChallenge" }, "cancelled"],
     [{ code: "PasskeyUnsupported" }, "unsupported"],
+    [{ code: "WebAuthnChallengeNotFoundException" }, "cancelled"],
     [{ code: "WebAuthnOriginNotAllowedException" }, "unavailable"],
     [{ code: "WebAuthnRelyingPartyMismatchException" }, "unavailable"],
   ])("%o → %s", (error, expected) => {
