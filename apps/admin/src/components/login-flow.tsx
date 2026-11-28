@@ -215,6 +215,7 @@ function passkeyNoticeOf(error: unknown): PasskeyNotice | null {
       };
     case "cancelled":
     case "exists":
+    case "authenticator":
       return { title: t.login.passkeyFailedTitle, body: t.login.passkeyFailed };
   }
   const failure = authFailureOf(error);

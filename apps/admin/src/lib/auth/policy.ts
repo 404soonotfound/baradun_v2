@@ -29,3 +29,7 @@ export const REFRESH_LOCK = "baradun-admin-refresh";
 export const REFRESH_LOCK_WAIT_MS = 30_000;
 // Cognito 호출 하나의 시간 제한. 응답이 없으면 네트워크 오류로 다룸(갱신 잠금을 오래 쥐지 않게)
 export const COGNITO_TIMEOUT_MS = 15_000;
+// 패스키 추가는 최근 로그인한 세션에서만(GH-572 자체 리뷰). 패스키는 비밀번호·인증 앱 없이 들어오는 수단이라
+// 자리를 비운 화면에서 다른 사람이 자기 패스키를 더하지 못하게 함. 최초 인증 시각(auth_time) 기준 10분
+// 훔친 토큰으로 Cognito를 직접 부르는 경우는 막지 못함(Cognito가 등록 때 최근 인증을 요구하지 않음, infra/README '패스키')
+export const PASSKEY_ADD_RECENT_AUTH_MS = 10 * 60 * 1000;

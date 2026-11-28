@@ -167,8 +167,18 @@ export function passkeySupported(): boolean {
 // - unavailable: 이 주소(RP ID)·풀 설정으로는 패스키를 쓸 수 없음
 // - unsupported: 브라우저가 패스키를 지원하지 않음
 // 그 밖(네트워크·요청 한도·세션 만료 등)은 null → 호출한 곳이 authFailureOf로 나눔
+// - authenticator: 브라우저는 되지만 이 기기·보안 키(인증기)를 Cognito가 받지 않음
 export type PasskeyFailure =
-  "cancelled" | "exists" | "unavailable" | "unsupported";
+  "cancelled" | "exists" | "unavailable" | "unsupported" | "authenticator";
+
+// 주소(RP ID·출처)·풀 설정 때문에 이 주소에서 패스키를 쓸 수 없다는 Cognito 오류만
+const UNAVAILABLE_CODES = new Set([
+  "WebAuthnOriginNotAllowedException",
+  "WebAuthnRelyingPartyMismatchException",
+  "WebAuthnClientMismatchException",
+  "WebAuthnNotEnabledException",
+  "WebAuthnConfigurationMissingException",
+]);
 
 export function passkeyFailureOf(error: unknown): PasskeyFailure | null {
   if (typeof error !== "object" || error === null) return null;
@@ -178,7 +188,9 @@ export function passkeyFailureOf(error: unknown): PasskeyFailure | null {
   if (code === "PasskeyUnsupported") return "unsupported";
   // 등록 챌린지가 만료되거나 없음(확인 창을 오래 둠) → 시간 초과로 안내
   if (code === "WebAuthnChallengeNotFoundException") return "cancelled";
-  if (code.startsWith("WebAuthn")) return "unavailable";
+  if (code === "WebAuthnCredentialNotSupportedException")
+    return "authenticator";
+  if (UNAVAILABLE_CODES.has(code)) return "unavailable";
   switch (name) {
     case "NotAllowedError":
     case "AbortError":

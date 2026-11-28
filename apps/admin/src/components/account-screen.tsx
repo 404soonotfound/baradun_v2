@@ -27,10 +27,13 @@ import { authFailureOf } from "@/lib/auth/errors";
 import {
   deletePasskey,
   listPasskeys,
+  recentlySignedIn,
   registerPasskey,
   type Passkey,
 } from "@/lib/auth/passkey";
 import { useAuthSession, useSessionSnapshot } from "@/lib/auth/provider";
+import { rememberReturnTo } from "@/lib/auth/return-to";
+import { accessClaims } from "@/lib/auth/tokens";
 import { otpauthUri } from "@/lib/auth/srp";
 import { passkeyFailureOf, passkeySupported } from "@/lib/auth/webauthn";
 import { fill, messages } from "@/lib/messages";
@@ -318,6 +321,8 @@ function addFailureText(error: unknown): string {
       return pk.unavailable;
     case "unsupported":
       return pk.unsupported;
+    case "authenticator":
+      return pk.authenticator;
   }
   const failure = authFailureOf(error);
   if (failure === "network") return t.common.network;
@@ -329,7 +334,9 @@ function addFailureText(error: unknown): string {
 // - 목록·등록·삭제는 로그인한 운영자 본인의 access token으로만(관리자용 패스키 API 없음)
 // - 다른 운영자의 2단계 인증 초기화는 인증 앱만 지우고 패스키는 남김 → 기기를 잃으면 본인이 다른 기기에서 지움
 // - 목록을 못 불러와도 추가는 할 수 있게 둠(등록은 목록과 따로 돎)
+// - 추가는 최근(10분) 로그인한 세션에서만. 오래됐으면 다시 로그인으로 보내고 이 화면으로 돌아옴
 function PasskeySection() {
+  const router = useRouter();
   const session = useAuthSession();
   const supported = useSyncExternalStore(
     noopSubscribe,
@@ -345,6 +352,7 @@ function PasskeySection() {
     text: string;
   } | null>(null);
   const [target, setTarget] = useState<Passkey | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -374,9 +382,18 @@ function PasskeySection() {
     if (busy) return;
     setBusy(true);
     setNotice(null);
+    setNeedsSignIn(false);
     void (async () => {
       const access = await session.accessToken();
-      if (!access) return;
+      if (!access) {
+        setNotice({ tone: "fail", text: pk.sessionLost });
+        return;
+      }
+      const claims = accessClaims(access);
+      if (!claims || !recentlySignedIn(claims.authTimeMs, Date.now())) {
+        setNeedsSignIn(true);
+        return;
+      }
       try {
         await registerPasskey(access);
         setNotice({ tone: "neutral", text: pk.added });
@@ -393,9 +410,9 @@ function PasskeySection() {
     setBusy(true);
     setNotice(null);
     void (async () => {
-      const access = await session.accessToken();
-      if (!access) return;
       try {
+        const access = await session.accessToken();
+        if (!access) throw new Error("no access token");
         await deletePasskey(access, removing.id);
         setList((items) => items?.filter((p) => p.id !== removing.id) ?? null);
         setNotice({ tone: "neutral", text: pk.deleted });
@@ -409,6 +426,13 @@ function PasskeySection() {
 
   const nameOf = (p: Passkey) => p.name ?? pk.unnamed;
 
+  // 로그아웃 → 로그인 → 이 화면으로 돌아옴(돌아갈 화면은 이 탭 메모리에만)
+  const signInAgain = () => {
+    rememberReturnTo("/account/");
+    void session.logout();
+    router.replace("/login/");
+  };
+
   return (
     <>
       {notice && (
@@ -417,6 +441,19 @@ function PasskeySection() {
           title={notice.text}
           role={notice.tone === "fail" ? "alert" : "status"}
         />
+      )}
+      {needsSignIn && (
+        <Notice tone="warn" title={pk.reauthTitle} role="status">
+          <p>{pk.reauthBody}</p>
+          <Button
+            variant="secondary"
+            size="small"
+            className="mt-2"
+            onClick={signInAgain}
+          >
+            {pk.reauthAction}
+          </Button>
+        </Notice>
       )}
       {loadError ? (
         <Notice tone="fail" title={pk.loadFailed} role="alert">
@@ -499,13 +536,12 @@ function PasskeySection() {
           onClose={() => setTarget(null)}
         >
           <p>
-            {fill(pk.confirmTarget, {
-              name: nameOf(target),
-              date:
-                target.createdAtMs !== null
-                  ? passkeyDate(target.createdAtMs)
-                  : "",
-            })}
+            {target.createdAtMs !== null
+              ? fill(pk.confirmTarget, {
+                  name: nameOf(target),
+                  date: passkeyDate(target.createdAtMs),
+                })
+              : fill(pk.confirmTargetNoDate, { name: nameOf(target) })}
           </p>
           <p>{pk.confirmBody}</p>
           <p>{pk.confirmDevice}</p>
