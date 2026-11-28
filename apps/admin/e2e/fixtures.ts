@@ -63,6 +63,14 @@ export interface CognitoRequest {
   readonly ChallengeName?: string;
   readonly ChallengeResponses?: Record<string, string>;
   readonly UserCode?: string;
+  // 패스키(GH-572): USER_AUTH 시작·등록 결과·지울 패스키 id
+  readonly AuthFlow?: string;
+  readonly AuthParameters?: Record<string, string>;
+  readonly Credential?: {
+    readonly id?: string;
+    readonly response?: Record<string, unknown>;
+  };
+  readonly CredentialId?: string;
 }
 
 export type CognitoHandler = (
@@ -281,6 +289,71 @@ export async function signInWithPassword(
   await page.getByLabel("이메일").fill(email);
   await page.getByLabel("비밀번호", { exact: true }).fill("test-password-1");
   await page.getByRole("button", { name: "다음" }).click();
+}
+
+// 패스키(GH-572) 시험: WebAuthn은 IP 주소를 RP ID로 받지 않으므로 같은 정적 서버를 localhost로 엶
+// RP ID는 localhost. Chromium 가상 인증기(CDP WebAuthn)가 사용자 확인(UV)을 거친 패스키처럼 응답함
+export const PASSKEY_RP_ID = "localhost";
+// playwright.config.ts의 baseURL과 같은 포트
+const BASE_URL = `http://127.0.0.1:${Number(process.env.E2E_PORT ?? 3111)}`;
+
+export function localhostUrl(page: Page, path: string): string {
+  const url = new URL(page.url() === "about:blank" ? BASE_URL : page.url());
+  url.hostname = PASSKEY_RP_ID;
+  url.pathname = path;
+  url.search = "";
+  return url.toString();
+}
+
+export async function virtualAuthenticator(
+  page: Page,
+  options: { userVerified?: boolean } = {},
+) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  const { authenticatorId } = await cdp.send(
+    "WebAuthn.addVirtualAuthenticator",
+    {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: options.userVerified ?? true,
+        automaticPresenceSimulation: true,
+      },
+    },
+  );
+  return {
+    // 이미 등록해 둔 패스키 하나를 인증기에 넣고 그 id(base64url)를 돌려줌
+    async addCredential(): Promise<string> {
+      const { generateKeyPairSync, randomBytes } = await import("node:crypto");
+      const { privateKey } = generateKeyPairSync("ec", {
+        namedCurve: "P-256",
+      });
+      const id = randomBytes(16);
+      await cdp.send("WebAuthn.addCredential", {
+        authenticatorId,
+        credential: {
+          credentialId: id.toString("base64"),
+          isResidentCredential: true,
+          rpId: PASSKEY_RP_ID,
+          privateKey: privateKey
+            .export({ format: "der", type: "pkcs8" })
+            .toString("base64"),
+          userHandle: Buffer.from("user-1").toString("base64"),
+          signCount: 0,
+        },
+      });
+      return id.toString("base64url");
+    },
+    async count(): Promise<number> {
+      const { credentials } = await cdp.send("WebAuthn.getCredentials", {
+        authenticatorId,
+      });
+      return credentials.length;
+    },
+  };
 }
 
 // 767px 이하는 메뉴가 서랍 안에 있음(BRD-171)
