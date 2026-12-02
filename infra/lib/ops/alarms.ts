@@ -385,7 +385,7 @@ export class OpsAlarms extends Construct {
     const role = new iam.Role(this, "NotificationRole", {
       assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
     });
-    logGroup.grant(role, "logs:CreateLogStream", "logs:PutLogEvents");
+    logGroup.grantWrite(role);
 
     const fn = new nodejs.NodejsFunction(this, "NotificationFunction", {
       entry: NOTIFICATION_HANDLER_FILE,
