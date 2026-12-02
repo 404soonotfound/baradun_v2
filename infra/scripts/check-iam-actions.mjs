@@ -18,8 +18,10 @@ import {
   fetchReference,
   managedPolicyChars,
   policyActionErrors,
+  propertyFingerprintChanges,
   referenceActionErrors,
   schemaCoverageErrors,
+  schemaSummary,
   toList,
 } from "./iam-policy-checks.ts";
 
@@ -64,16 +66,10 @@ async function downloadReference(types, initialActions, fingerprintTypes) {
       timeout: 15000,
     });
     for (let i = 0; i < types.length; i++) {
-      const { typeName, handlers, tagging, properties, definitions } =
-        JSON.parse(readFileSync(join(tempDir, names[i]), "utf8"));
-      schemas[types[i]] = fingerprintTypes.has(types[i])
-        ? {
-            typeName,
-            handlers,
-            tagging,
-            propertiesSha256: hash(JSON.stringify({ properties, definitions })),
-          }
-        : { typeName, handlers, tagging };
+      schemas[types[i]] = schemaSummary(
+        JSON.parse(readFileSync(join(tempDir, names[i]), "utf8")),
+        fingerprintTypes.has(types[i]),
+      );
     }
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
@@ -204,6 +200,7 @@ async function main() {
   ) {
     errors.push(
       "AWS 공식 자료가 고정본과 달라짐. --update-reference 결과와 제외 근거를 검토한 별도 PR 필요",
+      ...propertyFingerprintChanges(pinned.schemas, schemas),
     );
   }
   errors.push(...referenceActionErrors(refsToCheck, references));
