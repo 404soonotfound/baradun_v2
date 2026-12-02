@@ -239,7 +239,7 @@ export class OpsApi extends Construct {
       retention: LOG_RETENTION,
     });
     this.logGroup = logGroup;
-    logGroup.grant(this.role, "logs:CreateLogStream", "logs:PutLogEvents");
+    logGroup.grantWrite(this.role);
 
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,

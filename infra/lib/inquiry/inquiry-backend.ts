@@ -121,7 +121,7 @@ export class InquiryBackend extends Construct {
     this.logGroup = new logs.LogGroup(this, "Logs", {
       retention: LOG_RETENTION,
     });
-    this.logGroup.grant(role.role, "logs:CreateLogStream", "logs:PutLogEvents");
+    this.logGroup.grantWrite(role.role);
 
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,

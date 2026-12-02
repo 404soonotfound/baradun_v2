@@ -43,7 +43,7 @@ export class Publisher extends Construct {
     const logGroup = new logs.LogGroup(this, "Logs", {
       retention: LOG_RETENTION,
     });
-    logGroup.grant(props.role, "logs:CreateLogStream", "logs:PutLogEvents");
+    logGroup.grantWrite(props.role);
 
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,

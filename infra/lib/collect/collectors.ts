@@ -128,7 +128,9 @@ export class Collectors extends Construct {
         assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
       });
       // 로그 그룹은 위에서 만들므로 함수에는 스트림 생성·기록 권한만 필요함
-      logGroup.grant(role, "logs:CreateLogStream", "logs:PutLogEvents");
+      // grantWrite: logs:CreateLogStream·PutLogEvents를 `log-group:이름:*` 하나에만 줌
+      // grant()는 aws-cdk-lib 2.278부터 `:*` 없는 주소도 함께 넣어 grantWrite로 통일함(#581)
+      logGroup.grantWrite(role);
 
       // ② Lambda 함수. NodejsFunction은 TypeScript 파일을 하나의 JS 파일로 묶어서(esbuild) 올려 줌
       const fn = new nodejs.NodejsFunction(this, `${c.id}Function`, {
