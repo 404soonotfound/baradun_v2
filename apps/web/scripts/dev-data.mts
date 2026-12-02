@@ -5,7 +5,7 @@
 //                                           npm run dev는 기본으로 예시를 만들고 갱신함. off로 띄우면 이 예시를 지움
 //   npm run dev:data -w apps/web -- --clean 지우기
 //   --check                                 빌드 전 검사: public/data가 있으면 빌드를 멈춤
-// 실행: Node 22.18 이상은 .mts를 그대로 실행함(타입만 지우고 실행, 저장소 .nvmrc는 22.23)
+// 실행: Node 22.18 이상은 .mts를 그대로 실행함(타입만 지우고 실행, 저장소 .nvmrc는 24.23)
 import {
   existsSync,
   mkdirSync,
