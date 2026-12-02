@@ -76,7 +76,7 @@ export class PublishPreview extends Construct {
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,
       handler: "previewHandler",
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: PUBLISHER_MEMORY_MB,
       timeout: Duration.seconds(PREVIEW_TIMEOUT_SECONDS),
@@ -87,7 +87,7 @@ export class PublishPreview extends Construct {
       depsLockFilePath: path.join(REPO_ROOT, "package-lock.json"),
       bundling: {
         externalModules: [],
-        target: "node22",
+        target: "node24",
         // publisher와 같게 해변 파일을 함수 폴더 beaches/로 복사함(previewHandler가 읽음)
         commandHooks: {
           beforeBundling: () => [],

@@ -136,7 +136,7 @@ export class Collectors extends Construct {
       const fn = new nodejs.NodejsFunction(this, `${c.id}Function`, {
         entry: HANDLER_FILE, // 묶기를 시작할 파일
         handler: c.handler, // Lambda가 실행할 함수 이름
-        runtime: lambda.Runtime.NODEJS_22_X, // Node.js 22 (저장소 .nvmrc와 같은 버전)
+        runtime: lambda.Runtime.NODEJS_24_X, // Node.js 24 (저장소 .nvmrc와 같은 버전)
         architecture: lambda.Architecture.ARM_64, // ARM 칩. 같은 성능에 Intel(x86)보다 요금이 쌈
         memorySize: COLLECTOR_MEMORY_MB, // 256MB
         timeout: Duration.seconds(COLLECTOR_TIMEOUT_SECONDS), // 60초 넘으면 AWS가 강제로 멈춤
@@ -150,7 +150,7 @@ export class Collectors extends Construct {
           // AWS SDK(DynamoDB·SSM 접속 라이브러리)도 함께 묶음
           // Lambda에 이미 들어 있는 SDK는 버전이 달라질 수 있음 → 테스트한 버전 그대로 올림
           externalModules: [],
-          target: "node22", // Node 22가 이해하는 문법으로 바꿔 묶음
+          target: "node24", // Node 24가 이해하는 문법으로 바꿔 묶음
           // 바다 관측 수집기만: 해변 파일을 함수 폴더 beaches/로 복사함(빠진 관측소 대조, BRD-187)
           // publisher와 같은 방식(infra/lib/publish/publisher.ts). 다른 수집기는 쓰지 않아 복사하지 않음
           ...(c.id === "Ocean"

@@ -70,10 +70,10 @@ function allowedActions(role: string): Map<string, string[]> {
 describe("수집 Lambda", () => {
   // it.each: 목록의 값마다 같은 테스트를 한 번씩 돌림. %s 자리에 값이 들어감
   it.each(["Ocean", "Warnings", "Catalog", "Rip", "Weather"] as const)(
-    "%s: Node 22·ARM 칩·시간 제한·테이블 이름 설정",
+    "%s: Node 24·ARM 칩·시간 제한·테이블 이름 설정",
     (name) => {
       const p = resources[functionId(name)]!.Properties;
-      expect(p.Runtime).toBe("nodejs22.x");
+      expect(p.Runtime).toBe("nodejs24.x");
       expect(p.Architectures).toEqual(["arm64"]);
       expect(p.Timeout).toBe(COLLECTOR_TIMEOUT_SECONDS);
       // 함수가 읽는 설정값은 테이블 이름 두 개와 깨울 게시 함수 이름뿐

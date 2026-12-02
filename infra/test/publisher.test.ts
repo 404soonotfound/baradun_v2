@@ -30,8 +30,8 @@ function publisherId(): string {
 const fn = () => resources[publisherId()]!.Properties;
 
 describe("publish-snapshot 함수", () => {
-  it("Node 22·ARM·publishHandler, PublisherRole을 씀", () => {
-    expect(fn().Runtime).toBe("nodejs22.x");
+  it("Node 24·ARM·publishHandler, PublisherRole을 씀", () => {
+    expect(fn().Runtime).toBe("nodejs24.x");
     expect(fn().Architectures).toEqual(["arm64"]);
     expect(fn().Handler).toBe("index.publishHandler");
     const role = fn().Role["Fn::GetAtt"][0] as string;
