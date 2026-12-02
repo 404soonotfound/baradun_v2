@@ -160,6 +160,107 @@ describe("공식 IAM·CFN 검증기", () => {
     );
   });
 
+  describe("noSchemaProperty 제외", () => {
+    const bucketSchema = (permissions: string[], propertiesSha256 = "ab") => ({
+      Bucket: {
+        typeName: "Bucket",
+        handlers: { create: { permissions } },
+        propertiesSha256,
+      },
+    });
+    const exclusion = (permissions: string[]) => ({
+      Bucket: [
+        {
+          permissions,
+          reason: "스키마에 대응 속성 없음",
+          noSchemaProperty: true,
+        },
+      ],
+    });
+
+    it("공식 Action이고 핸들러에 남아 있으면 미허용 권한으로 보지 않는다", () => {
+      expect(
+        schemaCoverageErrors(
+          bucketSchema(["s3:PutBucketCORS"]),
+          { MyBucket: { Type: "Bucket" } },
+          references,
+          [],
+          new Set(),
+          exclusion(["s3:PutBucketCORS"]),
+        ),
+      ).toEqual([]);
+    });
+
+    it("공식 참조에 없는 이름은 noSchemaProperty로 제외하지 못한다", () => {
+      expect(
+        schemaCoverageErrors(
+          bucketSchema(["s3:PutBucketMadeUp"]),
+          { MyBucket: { Type: "Bucket" } },
+          references,
+          [],
+          new Set(),
+          exclusion(["s3:PutBucketMadeUp"]),
+        ),
+      ).toContain(
+        "Bucket: 공식 참조에 없는 권한은 notInReference로 표시: s3:PutBucketMadeUp",
+      );
+    });
+
+    it("핸들러에서 사라진 권한의 제외는 정리를 요구한다", () => {
+      expect(
+        schemaCoverageErrors(
+          bucketSchema([]),
+          { MyBucket: { Type: "Bucket" } },
+          references,
+          [],
+          new Set(),
+          exclusion(["s3:PutBucketCORS"]),
+        ),
+      ).toContain(
+        "Bucket: 스키마 핸들러에서 사라진 noSchemaProperty 제외 정리 필요: s3:PutBucketCORS",
+      );
+    });
+
+    it("고정본에 스키마 속성 지문이 없으면 재검토를 보장하지 못해 실패한다", () => {
+      expect(
+        schemaCoverageErrors(
+          bucketSchema(["s3:PutBucketCORS"], ""),
+          { MyBucket: { Type: "Bucket" } },
+          references,
+          [],
+          new Set(),
+          exclusion(["s3:PutBucketCORS"]),
+        ),
+      ).toContain(
+        "Bucket: 스키마 속성 지문이 없어 noSchemaProperty 재검토를 보장하지 못함. --update-reference 필요",
+      );
+    });
+
+    it("notInReference와 함께 쓰면 실패한다", () => {
+      expect(
+        schemaCoverageErrors(
+          bucketSchema(["s3:PutBucketCORS"]),
+          { MyBucket: { Type: "Bucket" } },
+          references,
+          [],
+          new Set(),
+          {
+            Bucket: [
+              {
+                permissions: ["s3:PutBucketCORS"],
+                reason: "둘 다 표시",
+                notInReference: true,
+                noSchemaProperty: true,
+              },
+            ],
+          },
+        ),
+      ).toContain(
+        "Bucket: notInReference와 noSchemaProperty는 함께 쓸 수 없음",
+      );
+    });
+  });
+
   const cloudfrontRef: Record<string, ServiceReference> = {
     cloudfront: {
       Actions: [
