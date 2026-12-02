@@ -146,6 +146,8 @@ export type SchemaExclusion = {
   absentProperties?: string[];
   denied?: boolean;
   notInReference?: boolean;
+  // 공식 Action이지만 스키마에 대응 속성이 없어 핸들러에만 있는 권한. 고정본에 속성 지문(propertiesSha256)을 두어 속성이 바뀌면 주간 점검이 재검토를 요구함.
+  noSchemaProperty?: boolean;
 };
 export type SchemaExclusions = Record<string, SchemaExclusion[]>;
 export type CfnResource = {
@@ -155,6 +157,8 @@ export type CfnResource = {
 export type CfnSchema = {
   typeName: string;
   handlers?: Record<string, { permissions?: string[] }>;
+  // noSchemaProperty 제외가 있는 종류만 저장함. 속성이 바뀌면 고정본 차이로 주간 점검이 실패함.
+  propertiesSha256?: string;
   tagging?: {
     taggable?: boolean;
     tagOnCreate?: boolean;
@@ -339,7 +343,8 @@ export function excludedPropertyErrors(
       if (
         !exclusion.absentProperties?.length &&
         !exclusion.denied &&
-        !exclusion.notInReference
+        !exclusion.notInReference &&
+        !exclusion.noSchemaProperty
       )
         errors.push(`${resource.Type}: 무조건 제외는 허용하지 않음`);
       for (const path of exclusion.absentProperties ?? []) {
@@ -363,27 +368,63 @@ export function schemaCoverageErrors(
   exclusions: SchemaExclusions,
 ): string[] {
   const errors = excludedPropertyErrors(resources, exclusions);
+  const inReference = (permission: string) => {
+    const [service, name] = permission.split(":");
+    return (
+      refs[service].Actions.some(
+        (a) => a.Name.toLowerCase() === name?.toLowerCase(),
+      ) ||
+      refs[service].Operations?.some(
+        (o) => o.Name.toLowerCase() === name?.toLowerCase(),
+      )
+    );
+  };
   for (const [type, entries] of Object.entries(exclusions)) {
-    for (const entry of entries.filter((e) => e.notInReference)) {
-      for (const permission of entry.permissions) {
-        if (!refs[permission.split(":")[0]])
-          errors.push(
-            `${type}: 참조가 없어 notInReference 검증 불가: ${permission}`,
-          );
-        else {
-          const [service, name] = permission.split(":");
-          if (
-            refs[service].Actions.some(
-              (a) => a.Name.toLowerCase() === name?.toLowerCase(),
-            ) ||
-            refs[service].Operations?.some(
-              (o) => o.Name.toLowerCase() === name?.toLowerCase(),
-            )
+    for (const entry of entries.filter(
+      (e) => e.notInReference || e.noSchemaProperty,
+    )) {
+      const kind = entry.notInReference ? "notInReference" : "noSchemaProperty";
+      if (entry.notInReference && entry.noSchemaProperty)
+        errors.push(
+          `${type}: notInReference와 noSchemaProperty는 함께 쓸 수 없음`,
+        );
+      // 템플릿에 없는 종류는 schemas에 없어 아래 두 검사를 건너뜀. 그 종류를 다시 쓰면 함께 검사됨.
+      if (
+        entry.noSchemaProperty &&
+        schemas[type] &&
+        !schemas[type].propertiesSha256
+      )
+        errors.push(
+          `${type}: 스키마 속성 지문이 없어 noSchemaProperty 재검토를 보장하지 못함. --update-reference 필요`,
+        );
+      const schemaPermissions = schemas[type]?.handlers
+        ? CFN_LIFECYCLE_HANDLERS.flatMap(
+            (h) => schemas[type].handlers?.[h]?.permissions ?? [],
           )
-            errors.push(
-              `${type}: 공식 참조에 등장한 제외 권한 재검토 필요: ${permission}`,
-            );
+        : undefined;
+      for (const permission of entry.permissions) {
+        if (!refs[permission.split(":")[0]]) {
+          errors.push(`${type}: 참조가 없어 ${kind} 검증 불가: ${permission}`);
+          continue;
         }
+        if (entry.notInReference && inReference(permission))
+          errors.push(
+            `${type}: 공식 참조에 등장한 제외 권한 재검토 필요: ${permission}`,
+          );
+        // 공식 Action이 아니면 추측한 이름일 수 있으므로 notInReference로만 둠.
+        if (entry.noSchemaProperty && !inReference(permission))
+          errors.push(
+            `${type}: 공식 참조에 없는 권한은 notInReference로 표시: ${permission}`,
+          );
+        // 핸들러에서 빠진 권한의 제외는 근거가 사라졌으므로 정리를 요구함.
+        if (
+          entry.noSchemaProperty &&
+          schemaPermissions &&
+          !schemaPermissions.includes(permission)
+        )
+          errors.push(
+            `${type}: 스키마 핸들러에서 사라진 noSchemaProperty 제외 정리 필요: ${permission}`,
+          );
       }
     }
   }
@@ -423,7 +464,9 @@ export function schemaCoverageErrors(
             e.permissions.includes(permission) &&
             typeof e.reason === "string" &&
             e.reason.trim() &&
-            (e.absentProperties?.length || e.notInReference),
+            (e.absentProperties?.length ||
+              e.notInReference ||
+              e.noSchemaProperty),
         );
         if (sourceExclusion) continue;
         for (const action of resolveSchemaPermission(permission, refs) ?? [

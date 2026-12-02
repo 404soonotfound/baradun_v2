@@ -38,7 +38,8 @@ const referencePath = join(
 );
 
 // 스키마는 필요한 종류만 한 번에 풀며, ZIP 엔트리 이름은 고정된 CFN 종류에서 만듦.
-async function downloadReference(types, initialActions) {
+// fingerprintTypes(noSchemaProperty 제외가 있는 종류)는 속성 정의 지문도 저장함.
+async function downloadReference(types, initialActions, fingerprintTypes) {
   const archive = await fetchReference(
     schemaUrl,
     (r) => r.arrayBuffer(),
@@ -63,10 +64,16 @@ async function downloadReference(types, initialActions) {
       timeout: 15000,
     });
     for (let i = 0; i < types.length; i++) {
-      const { typeName, handlers, tagging } = JSON.parse(
-        readFileSync(join(tempDir, names[i]), "utf8"),
-      );
-      schemas[types[i]] = { typeName, handlers, tagging };
+      const { typeName, handlers, tagging, properties, definitions } =
+        JSON.parse(readFileSync(join(tempDir, names[i]), "utf8"));
+      schemas[types[i]] = fingerprintTypes.has(types[i])
+        ? {
+            typeName,
+            handlers,
+            tagging,
+            propertiesSha256: hash(JSON.stringify({ properties, definitions })),
+          }
+        : { typeName, handlers, tagging };
     }
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
@@ -182,6 +189,11 @@ async function main() {
       ? await downloadReference(
           types,
           refsToCheck.map((r) => r.action),
+          new Set(
+            Object.entries(exclusions)
+              .filter(([, entries]) => entries.some((e) => e.noSchemaProperty))
+              .map(([type]) => type),
+          ),
         )
       : pinned;
   const { schemas, references } = current;
