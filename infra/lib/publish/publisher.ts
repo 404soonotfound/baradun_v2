@@ -48,7 +48,7 @@ export class Publisher extends Construct {
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,
       handler: "publishHandler",
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: PUBLISHER_MEMORY_MB,
       timeout: Duration.seconds(PUBLISHER_TIMEOUT_SECONDS),
@@ -59,7 +59,7 @@ export class Publisher extends Construct {
       depsLockFilePath: path.join(REPO_ROOT, "package-lock.json"),
       bundling: {
         externalModules: [],
-        target: "node22",
+        target: "node24",
         // 해변 파일(data/beaches/b*.json)을 함수 폴더 beaches/로 복사함. 핸들러가 실행 때 읽음
         // 별표 구역표·운영 기간은 JSON import로 묶이므로 복사하지 않음
         commandHooks: {

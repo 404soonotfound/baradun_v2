@@ -390,7 +390,7 @@ export class OpsAlarms extends Construct {
     const fn = new nodejs.NodejsFunction(this, "NotificationFunction", {
       entry: NOTIFICATION_HANDLER_FILE,
       handler: "alarmNotificationHandler",
-      runtime: lambdaRuntime.Runtime.NODEJS_22_X,
+      runtime: lambdaRuntime.Runtime.NODEJS_24_X,
       architecture: lambdaRuntime.Architecture.ARM_64,
       memorySize: 128,
       timeout: Duration.seconds(10),
@@ -399,7 +399,7 @@ export class OpsAlarms extends Construct {
       description: "baradun v2 Korean CloudWatch alarm notification",
       projectRoot: REPO_ROOT,
       depsLockFilePath: path.join(REPO_ROOT, "package-lock.json"),
-      bundling: { externalModules: [], target: "node22" },
+      bundling: { externalModules: [], target: "node24" },
       environment: { OPS_TOPIC_ARN: this.topic.topicArn },
     });
     role.addToPolicy(

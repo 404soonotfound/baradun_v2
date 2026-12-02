@@ -244,7 +244,7 @@ export class OpsApi extends Construct {
     this.function = new nodejs.NodejsFunction(this, "Function", {
       entry: HANDLER_FILE,
       handler: "opsHandler",
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.seconds(10),
@@ -255,7 +255,7 @@ export class OpsApi extends Construct {
       depsLockFilePath: path.join(REPO_ROOT, "package-lock.json"),
       bundling: {
         externalModules: [],
-        target: "node22",
+        target: "node24",
         // 문의 해변 검색에 쓰는 기존 해변 파일을 번들에 포함함.
         commandHooks: {
           beforeBundling: () => [],
