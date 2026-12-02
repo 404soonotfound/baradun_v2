@@ -23,5 +23,13 @@
     "deploy:prod": "node scripts/deploy-prod.mjs",
     "deploy:infra": "npm run deploy -w infra --",
     "keys:expires": "npm run keys:expires -w infra --"
+  },
+  "overrides": {
+    "@bundled-es-modules/glob": {
+      "glob": "^14.0.6"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "^14.0.6"
+    }
   }
 }
