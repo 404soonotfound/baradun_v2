@@ -6,9 +6,11 @@ import {
   fetchReference,
   managedPolicyChars,
   policyActionErrors,
+  propertyFingerprintChanges,
   referenceActionErrors,
   resolveSchemaPermission,
   schemaCoverageErrors,
+  schemaSummary,
   statementScopeErrors,
   type ServiceReference,
 } from "../scripts/iam-policy-checks";
@@ -234,6 +236,60 @@ describe("공식 IAM·CFN 검증기", () => {
       ).toContain(
         "Bucket: 스키마 속성 지문이 없어 noSchemaProperty 재검토를 보장하지 못함. --update-reference 필요",
       );
+    });
+
+    it("속성 지문은 지정한 종류에만 넣고 중첩 정의가 바뀌어도 달라진다", () => {
+      const raw = {
+        typeName: "Bucket",
+        handlers: { create: { permissions: ["s3:PutBucketCORS"] } },
+        properties: { Name: { type: "string" } },
+        definitions: { Rule: { properties: { Id: { type: "string" } } } },
+      };
+      expect(schemaSummary(raw, false)).toEqual({
+        typeName: "Bucket",
+        handlers: raw.handlers,
+        tagging: undefined,
+      });
+      const before = schemaSummary(raw, true).propertiesSha256;
+      expect(before).toMatch(/^[0-9a-f]{64}$/);
+      const nested = schemaSummary(
+        {
+          ...raw,
+          definitions: {
+            Rule: {
+              properties: {
+                Id: { type: "string" },
+                StorageClass: { type: "string" },
+              },
+            },
+          },
+        },
+        true,
+      ).propertiesSha256;
+      expect(nested).not.toBe(before);
+    });
+
+    it("최신 감사에서 지문이 달라진 종류만 따로 보고한다", () => {
+      expect(
+        propertyFingerprintChanges(
+          {
+            Bucket: { typeName: "Bucket", propertiesSha256: "old" },
+            Table: { typeName: "Table" },
+          },
+          {
+            Bucket: { typeName: "Bucket", propertiesSha256: "new" },
+            Table: { typeName: "Table" },
+          },
+        ),
+      ).toEqual([
+        "Bucket: 스키마 속성 정의가 바뀜. noSchemaProperty 제외 재검토 필요",
+      ]);
+      expect(
+        propertyFingerprintChanges(
+          { Bucket: { typeName: "Bucket", propertiesSha256: "same" } },
+          { Bucket: { typeName: "Bucket", propertiesSha256: "same" } },
+        ),
+      ).toEqual([]);
     });
 
     it("notInReference와 함께 쓰면 실패한다", () => {
