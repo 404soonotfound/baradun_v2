@@ -1,5 +1,5 @@
 {
-  "verifiedOn": "2026-11-13",
+  "verifiedOn": "2026-12-02",
   "schemas": {
     "AWS::Budgets::Budget": {
       "typeName": "AWS::Budgets::Budget"
@@ -251,14 +251,6 @@
     "AWS::Cognito::UserPool": {
       "typeName": "AWS::Cognito::UserPool",
       "handlers": {
-        "read": {
-          "permissions": [
-            "cognito-idp:DescribeUserPool",
-            "cognito-idp:GetUserPoolMfaConfig",
-            "kms:Decrypt",
-            "kms:DescribeKey"
-          ]
-        },
         "create": {
           "permissions": [
             "cognito-idp:CreateUserPool",
@@ -277,6 +269,14 @@
             "cognito-idp:TagResource"
           ],
           "timeoutInMinutes": 2
+        },
+        "read": {
+          "permissions": [
+            "cognito-idp:DescribeUserPool",
+            "cognito-idp:GetUserPoolMfaConfig",
+            "kms:Decrypt",
+            "kms:DescribeKey"
+          ]
         },
         "update": {
           "permissions": [
@@ -300,29 +300,29 @@
           ],
           "timeoutInMinutes": 2
         },
-        "list": {
-          "permissions": [
-            "cognito-idp:ListUserPools"
-          ]
-        },
         "delete": {
           "permissions": [
             "cognito-idp:DeleteUserPool"
           ],
           "timeoutInMinutes": 2
+        },
+        "list": {
+          "permissions": [
+            "cognito-idp:ListUserPools"
+          ]
         }
       },
       "tagging": {
+        "taggable": true,
+        "tagOnCreate": true,
+        "tagUpdatable": true,
+        "cloudFormationSystemTags": true,
+        "tagProperty": "/properties/UserPoolTags",
         "permissions": [
           "cognito-idp:ListTagsForResource",
           "cognito-idp:UntagResource",
           "cognito-idp:TagResource"
-        ],
-        "taggable": true,
-        "tagOnCreate": true,
-        "tagUpdatable": true,
-        "tagProperty": "/properties/UserPoolTags",
-        "cloudFormationSystemTags": true
+        ]
       }
     },
     "AWS::Cognito::UserPoolClient": {
@@ -868,7 +868,9 @@
             "lambda:GetFunctionRecursionConfig",
             "lambda:PutFunctionScalingConfig",
             "lambda:PassCapacityProvider",
-            "lambda:AssociateRuntimeAlias"
+            "lambda:AssociateRuntimeAlias",
+            "ecr:BatchGetImage",
+            "ecr:GetDownloadUrlForLayer"
           ]
         },
         "update": {
@@ -903,7 +905,9 @@
             "lambda:PutFunctionScalingConfig",
             "lambda:PublishVersion",
             "lambda:PassCapacityProvider",
-            "lambda:AssociateRuntimeAlias"
+            "lambda:AssociateRuntimeAlias",
+            "ecr:BatchGetImage",
+            "ecr:GetDownloadUrlForLayer"
           ],
           "timeoutInMinutes": 180
         },
@@ -1297,7 +1301,8 @@
         "tagUpdatable": true,
         "tagProperty": "/properties/Tags",
         "cloudFormationSystemTags": true
-      }
+      },
+      "propertiesSha256": "857c88b12763f7ff436f3a972d1ef60929af5ee2ab3af2251fbe18d573e2c424"
     },
     "AWS::S3::BucketPolicy": {
       "typeName": "AWS::S3::BucketPolicy",
@@ -3938,6 +3943,14 @@
           "Name": "AssumeAccessProfile"
         },
         {
+          "Name": "BatchGetOmniSloReport",
+          "Resources": [
+            {
+              "Name": "omni-slo"
+            }
+          ]
+        },
+        {
           "Name": "BatchGetServiceLevelIndicatorReport"
         },
         {
@@ -3950,6 +3963,14 @@
         },
         {
           "Name": "CallWithBearerToken"
+        },
+        {
+          "Name": "CompleteExperimentRun",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
         },
         {
           "Name": "CreateAccessGrant"
@@ -3970,19 +3991,39 @@
           "Name": "CreateDomainForOrganization"
         },
         {
+          "Name": "CreateExperiment"
+        },
+        {
           "Name": "CreateIngestionEndpoint"
         },
         {
           "Name": "CreateIntegration"
         },
         {
+          "Name": "CreateLookup"
+        },
+        {
+          "Name": "CreateOmniAgentAsset"
+        },
+        {
           "Name": "CreateOmniDashboard"
+        },
+        {
+          "Name": "CreateOmniSlo",
+          "Resources": [
+            {
+              "Name": "omni-slo"
+            }
+          ]
         },
         {
           "Name": "CreateOmniThread"
         },
         {
           "Name": "CreateOneTimeDeepLinkCode"
+        },
+        {
+          "Name": "CreateProvisioningRolesForOrganization"
         },
         {
           "Name": "CreateResourceMetricsConfiguration"
@@ -4072,6 +4113,22 @@
           ]
         },
         {
+          "Name": "DeleteExperiment",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteExperimentRun",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
           "Name": "DeleteIngestionEndpoint",
           "Resources": [
             {
@@ -4096,6 +4153,14 @@
           ]
         },
         {
+          "Name": "DeleteLookup",
+          "Resources": [
+            {
+              "Name": "lookup"
+            }
+          ]
+        },
+        {
           "Name": "DeleteMetricDataQueryDefinition",
           "Resources": [
             {
@@ -4112,10 +4177,26 @@
           ]
         },
         {
+          "Name": "DeleteOmniAgentAsset",
+          "Resources": [
+            {
+              "Name": "omni-agent-asset"
+            }
+          ]
+        },
+        {
           "Name": "DeleteOmniDashboard",
           "Resources": [
             {
               "Name": "omni-dashboard"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteOmniSlo",
+          "Resources": [
+            {
+              "Name": "omni-slo"
             }
           ]
         },
@@ -4305,6 +4386,22 @@
           ]
         },
         {
+          "Name": "GetExperiment",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
+          "Name": "GetExperimentRun",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
           "Name": "GetIngestionEndpoint",
           "Resources": [
             {
@@ -4330,6 +4427,14 @@
         },
         {
           "Name": "GetIntelligenceConfiguration"
+        },
+        {
+          "Name": "GetLookup",
+          "Resources": [
+            {
+              "Name": "lookup"
+            }
+          ]
         },
         {
           "Name": "GetMetricData",
@@ -4365,13 +4470,32 @@
           "Name": "GetMetricWidgetImage"
         },
         {
+          "Name": "GetMonitoringAssessment"
+        },
+        {
           "Name": "GetOTelEnrichment"
+        },
+        {
+          "Name": "GetOmniAgentAsset",
+          "Resources": [
+            {
+              "Name": "omni-agent-asset"
+            }
+          ]
         },
         {
           "Name": "GetOmniDashboard",
           "Resources": [
             {
               "Name": "omni-dashboard"
+            }
+          ]
+        },
+        {
+          "Name": "GetOmniSlo",
+          "Resources": [
+            {
+              "Name": "omni-slo"
             }
           ]
         },
@@ -4483,6 +4607,9 @@
           "Name": "ListAlerts"
         },
         {
+          "Name": "ListAnomalies"
+        },
+        {
           "Name": "ListDashboards"
         },
         {
@@ -4495,10 +4622,32 @@
           "Name": "ListEntitiesForMetric"
         },
         {
+          "Name": "ListExperimentRuns",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
+          "Name": "ListExperiments"
+        },
+        {
           "Name": "ListIngestionEndpoints"
         },
         {
+          "Name": "ListIntegrationTargets",
+          "Resources": [
+            {
+              "Name": "integration"
+            }
+          ]
+        },
+        {
           "Name": "ListIntegrations"
+        },
+        {
+          "Name": "ListLookups"
         },
         {
           "Name": "ListManagedInsightRules"
@@ -4521,7 +4670,22 @@
           ]
         },
         {
+          "Name": "ListMonitoringAssessmentResults"
+        },
+        {
+          "Name": "ListMonitoringAssessments"
+        },
+        {
+          "Name": "ListObservations"
+        },
+        {
+          "Name": "ListOmniAgentAssets"
+        },
+        {
           "Name": "ListOmniDashboards"
+        },
+        {
+          "Name": "ListOmniSlos"
         },
         {
           "Name": "ListOmniThreads"
@@ -4569,7 +4733,19 @@
               ]
             },
             {
+              "Name": "experiment",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
               "Name": "insight-rule",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "lookup",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4582,6 +4758,12 @@
             },
             {
               "Name": "metric-stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "omni-slo",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4636,6 +4818,14 @@
           "Resources": [
             {
               "Name": "dashboard"
+            }
+          ]
+        },
+        {
+          "Name": "PutExperimentRunResults",
+          "Resources": [
+            {
+              "Name": "experiment"
             }
           ]
         },
@@ -4739,12 +4929,23 @@
           ]
         },
         {
+          "Name": "StartExperimentRun",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
           "Name": "StartMetricStreams",
           "Resources": [
             {
               "Name": "metric-stream"
             }
           ]
+        },
+        {
+          "Name": "StartMonitoringAssessment"
         },
         {
           "Name": "StartOTelEnrichment"
@@ -4757,6 +4958,14 @@
         },
         {
           "Name": "StartTelemetryQuerySession"
+        },
+        {
+          "Name": "StopExperimentRun",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
         },
         {
           "Name": "StopMetricStreams",
@@ -4809,7 +5018,19 @@
               ]
             },
             {
+              "Name": "experiment",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
               "Name": "insight-rule",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "lookup",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4822,6 +5043,12 @@
             },
             {
               "Name": "metric-stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "omni-slo",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4868,7 +5095,19 @@
               ]
             },
             {
+              "Name": "experiment",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
               "Name": "insight-rule",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "lookup",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4881,6 +5120,12 @@
             },
             {
               "Name": "metric-stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "omni-slo",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -4932,6 +5177,14 @@
           ]
         },
         {
+          "Name": "UpdateExperiment",
+          "Resources": [
+            {
+              "Name": "experiment"
+            }
+          ]
+        },
+        {
           "Name": "UpdateIngestionEndpoint",
           "Resources": [
             {
@@ -4948,13 +5201,37 @@
           ]
         },
         {
+          "Name": "UpdateLookup",
+          "Resources": [
+            {
+              "Name": "lookup"
+            }
+          ]
+        },
+        {
           "Name": "UpdateOTelEnrichment"
+        },
+        {
+          "Name": "UpdateOmniAgentAsset",
+          "Resources": [
+            {
+              "Name": "omni-agent-asset"
+            }
+          ]
         },
         {
           "Name": "UpdateOmniDashboard",
           "Resources": [
             {
               "Name": "omni-dashboard"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateOmniSlo",
+          "Resources": [
+            {
+              "Name": "omni-slo"
             }
           ]
         },
@@ -5142,6 +5419,15 @@
           ]
         },
         {
+          "Name": "experiment",
+          "ARNFormats": [
+            "arn:${Partition}:cloudwatch:${Region}:${Account}:experiment/${ExperimentId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
           "Name": "ingestion-endpoint",
           "ARNFormats": [
             "arn:${Partition}:cloudwatch:${Region}:${Account}:ingestion-endpoint/${IngestionEndpointName}/${IngestionEndpointId}"
@@ -5169,6 +5455,15 @@
           ]
         },
         {
+          "Name": "lookup",
+          "ARNFormats": [
+            "arn:${Partition}:cloudwatch:${Region}:${Account}:lookup/${LookupName}/${LookupId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
           "Name": "metric-query-definition",
           "ARNFormats": [
             "arn:${Partition}:cloudwatch:${Region}:${Account}:metric-query-definition/${MetricDataQueryDefinitionId}"
@@ -5187,9 +5482,27 @@
           ]
         },
         {
+          "Name": "omni-agent-asset",
+          "ARNFormats": [
+            "arn:${Partition}:cloudwatch:${Region}:${Account}:omni-agent-asset/${AssetId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
           "Name": "omni-dashboard",
           "ARNFormats": [
             "arn:${Partition}:cloudwatch:${Region}:${Account}:omni-dashboard/${DashboardId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "omni-slo",
+          "ARNFormats": [
+            "arn:${Partition}:cloudwatch:${Region}:${Account}:omni-slo/${SloId}"
           ],
           "ConditionKeys": [
             "aws:ResourceTag/${TagKey}"
@@ -5524,6 +5837,14 @@
           ]
         },
         {
+          "Name": "CancelPointInTimeRecovery",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
           "Name": "ChangePassword"
         },
         {
@@ -5534,6 +5855,14 @@
         },
         {
           "Name": "ConfirmSignUp"
+        },
+        {
+          "Name": "CreateCIMDPolicy",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
         },
         {
           "Name": "CreateGroup",
@@ -5604,6 +5933,14 @@
         },
         {
           "Name": "CreateUserPoolReplica",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteCIMDPolicy",
           "Resources": [
             {
               "Name": "userpool"
@@ -5697,6 +6034,14 @@
           ]
         },
         {
+          "Name": "DescribeCIMDPolicy",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
           "Name": "DescribeIdentityProvider",
           "Resources": [
             {
@@ -5714,6 +6059,14 @@
         },
         {
           "Name": "DescribeManagedLoginBrandingByClient",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "DescribePointInTimeRecovery",
           "Resources": [
             {
               "Name": "userpool"
@@ -5803,6 +6156,9 @@
         },
         {
           "Name": "GetClientToken"
+        },
+        {
+          "Name": "GetDerivedToken"
         },
         {
           "Name": "GetDevice"
@@ -5898,6 +6254,30 @@
           "Name": "InitiateAuth"
         },
         {
+          "Name": "InitiatePointInTimeRecovery",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "ListCIMDPolicies",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "ListClientMetadataURLs",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
           "Name": "ListDevices"
         },
         {
@@ -5910,6 +6290,14 @@
         },
         {
           "Name": "ListIdentityProviders",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "ListPointInTimeRecoveries",
           "Resources": [
             {
               "Name": "userpool"
@@ -6072,6 +6460,14 @@
           "Name": "SignUp"
         },
         {
+          "Name": "StartPointInTimeRecovery",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
           "Name": "StartUserImportJob",
           "Resources": [
             {
@@ -6105,6 +6501,22 @@
         },
         {
           "Name": "UpdateAuthEventFeedback",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateCIMDPolicy",
+          "Resources": [
+            {
+              "Name": "userpool"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateClientMetadataURLState",
           "Resources": [
             {
               "Name": "userpool"
@@ -24257,7 +24669,42 @@
           "Name": "ValidatePullThroughCacheRule"
         }
       ],
-      "Operations": [],
+      "Operations": [
+        {
+          "Name": "BatchGetImage",
+          "AuthorizedActions": [
+            {
+              "Name": "BatchGetImage",
+              "Service": "ecr"
+            },
+            {
+              "Name": "BatchImportUpstreamImage",
+              "Service": "ecr"
+            },
+            {
+              "Name": "CreateRepository",
+              "Service": "ecr"
+            },
+            {
+              "Name": "TagResource",
+              "Service": "ecr"
+            }
+          ]
+        },
+        {
+          "Name": "GetDownloadUrlForLayer",
+          "AuthorizedActions": [
+            {
+              "Name": "BatchImportUpstreamImage",
+              "Service": "ecr"
+            },
+            {
+              "Name": "GetDownloadUrlForLayer",
+              "Service": "ecr"
+            }
+          ]
+        }
+      ],
       "Resources": [
         {
           "Name": "repository",
@@ -24315,6 +24762,14 @@
         },
         {
           "Name": "CreateFileSystem"
+        },
+        {
+          "Name": "CreateMountSession",
+          "Resources": [
+            {
+              "Name": "file-system"
+            }
+          ]
         },
         {
           "Name": "CreateMountTarget",
@@ -25095,6 +25550,14 @@
           ]
         },
         {
+          "Name": "PutWebhookEvents",
+          "Resources": [
+            {
+              "Name": "event-busv2"
+            }
+          ]
+        },
+        {
           "Name": "RemovePermission"
         },
         {
@@ -25121,6 +25584,14 @@
           "Resources": [
             {
               "Name": "event-busv2"
+            }
+          ]
+        },
+        {
+          "Name": "RotateWebhookCredentials",
+          "Resources": [
+            {
+              "Name": "event-sourcev2"
             }
           ]
         },
@@ -25653,6 +26124,14 @@
           ]
         },
         {
+          "Name": "AssociateWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
           "Name": "AttachGroupPolicy",
           "Resources": [
             {
@@ -25796,6 +26275,30 @@
           "Resources": [
             {
               "Name": "mfa"
+            }
+          ]
+        },
+        {
+          "Name": "CreateWorkloadIdentityProvider",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "CreateWorkloadIdentityProviderOutboundSigner",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "CreateWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
             }
           ]
         },
@@ -25988,6 +26491,46 @@
           ]
         },
         {
+          "Name": "DeleteWorkloadIdentityProvider",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteWorkloadIdentityProviderOutboundSigner",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteWorkloadIdentityProviderResourcePolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteWorkloadIdentityTemplateAttestationPolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
           "Name": "DetachGroupPolicy",
           "Resources": [
             {
@@ -26012,6 +26555,9 @@
           ]
         },
         {
+          "Name": "DisableOrganizationLevelResources"
+        },
+        {
           "Name": "DisableOrganizationsRootCredentialsManagement"
         },
         {
@@ -26019,6 +26565,22 @@
         },
         {
           "Name": "DisableOutboundWebIdentityFederation"
+        },
+        {
+          "Name": "DisableWorkloadIdentityProviderOutboundSigner",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "DisassociateWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
         },
         {
           "Name": "EnableMFADevice",
@@ -26029,6 +26591,9 @@
           ]
         },
         {
+          "Name": "EnableOrganizationLevelResources"
+        },
+        {
           "Name": "EnableOrganizationsRootCredentialsManagement"
         },
         {
@@ -26036,6 +26601,14 @@
         },
         {
           "Name": "EnableOutboundWebIdentityFederation"
+        },
+        {
+          "Name": "EnableWorkloadIdentityProviderOutboundSigner",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
         },
         {
           "Name": "GenerateCredentialReport"
@@ -26201,6 +26774,12 @@
           ]
         },
         {
+          "Name": "GetRequestAuthorizationDetails"
+        },
+        {
+          "Name": "GetRequestAuthorizationPolicy"
+        },
+        {
           "Name": "GetRole",
           "Resources": [
             {
@@ -26275,6 +26854,46 @@
           "Resources": [
             {
               "Name": "user"
+            }
+          ]
+        },
+        {
+          "Name": "GetWorkloadIdentityProvider",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "GetWorkloadIdentityProviderDeletionStatus",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "GetWorkloadIdentityProviderResourcePolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "GetWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
+          "Name": "GetWorkloadIdentityTemplateAttestationPolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
             }
           ]
         },
@@ -26519,10 +27138,53 @@
           "Name": "ListVirtualMFADevices"
         },
         {
+          "Name": "ListWorkloadIdentityProviderOutboundSigners",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "ListWorkloadIdentityProviderTags",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "ListWorkloadIdentityProviders"
+        },
+        {
+          "Name": "ListWorkloadIdentityTemplateTags",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
+          "Name": "ListWorkloadIdentityTemplates",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
           "Name": "PassRole",
           "Resources": [
             {
               "Name": "role"
+            }
+          ]
+        },
+        {
+          "Name": "PassWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
             }
           ]
         },
@@ -26566,6 +27228,22 @@
           "Resources": [
             {
               "Name": "user"
+            }
+          ]
+        },
+        {
+          "Name": "PutWorkloadIdentityProviderResourcePolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "PutWorkloadIdentityTemplateAttestationPolicy",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
             }
           ]
         },
@@ -26721,6 +27399,22 @@
           ]
         },
         {
+          "Name": "TagWorkloadIdentityProvider",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "TagWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
           "Name": "UntagInstanceProfile",
           "Resources": [
             {
@@ -26785,6 +27479,22 @@
           ]
         },
         {
+          "Name": "UntagWorkloadIdentityProvider",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
+            }
+          ]
+        },
+        {
+          "Name": "UntagWorkloadIdentityTemplate",
+          "Resources": [
+            {
+              "Name": "workload-identity-template"
+            }
+          ]
+        },
+        {
           "Name": "UpdateAccessKey",
           "Resources": [
             {
@@ -26825,6 +27535,14 @@
           "Resources": [
             {
               "Name": "user"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateOpenIDConnectProvider",
+          "Resources": [
+            {
+              "Name": "oidc-provider"
             }
           ]
         },
@@ -26897,6 +27615,14 @@
           "Resources": [
             {
               "Name": "user"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateWorkloadIdentityProviderOutboundSigner",
+          "Resources": [
+            {
+              "Name": "workload-identity-provider"
             }
           ]
         },
@@ -27358,11 +28084,51 @@
             "aws:ResourceTag/${TagKey}",
             "iam:ResourceTag/${TagKey}"
           ]
+        },
+        {
+          "Name": "workload-identity-provider",
+          "ARNFormats": [
+            "arn:${Partition}:iam::${AccountOrOrganizationId}:workload-identity-provider/${WorkloadIdentityProviderName}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "workload-identity-template",
+          "ARNFormats": [
+            "arn:${Partition}:iam::${AccountOrOrganizationId}:workload-identity-template/${WorkloadIdentityTemplateName}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
         }
       ]
     },
     "kinesis": {
       "Actions": [
+        {
+          "Name": "AcknowledgeDeadLetterQueueRecords",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "AcknowledgeQueueRecords",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
         {
           "Name": "AddTagsToStream",
           "Resources": [
@@ -27394,10 +28160,34 @@
           ]
         },
         {
+          "Name": "AssociateStreamsWithQueue",
+          "Resources": [
+            {
+              "Name": "stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
           "Name": "CreateChannel",
           "Resources": [
             {
               "Name": "channel",
+              "ConditionKeys": [
+                "aws:RequestTag/${TagKey}",
+                "aws:ResourceTag/${TagKey}",
+                "aws:TagKeys"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "CreateQueue",
+          "Resources": [
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:RequestTag/${TagKey}",
                 "aws:ResourceTag/${TagKey}",
@@ -27442,10 +28232,27 @@
           ]
         },
         {
+          "Name": "DeleteQueue",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
           "Name": "DeleteResourcePolicy",
           "Resources": [
             {
               "Name": "consumer",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -27496,6 +28303,17 @@
         },
         {
           "Name": "DescribeLimits"
+        },
+        {
+          "Name": "DescribeQueue",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
         },
         {
           "Name": "DescribeStream",
@@ -27557,6 +28375,12 @@
               ]
             },
             {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
               "Name": "stream",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
@@ -27591,6 +28415,9 @@
         },
         {
           "Name": "ListChannels"
+        },
+        {
+          "Name": "ListQueues"
         },
         {
           "Name": "ListShards",
@@ -27628,6 +28455,12 @@
             },
             {
               "Name": "consumer",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -27694,7 +28527,35 @@
               ]
             },
             {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            },
+            {
               "Name": "stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "ReceiveDeadLetterQueueRecords",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "ReceiveQueueRecords",
+          "Resources": [
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -27722,6 +28583,17 @@
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}",
                 "aws:TagKeys"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "RestoreDeadLetterQueueRecords",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
               ]
             }
           ]
@@ -27796,6 +28668,14 @@
               ]
             },
             {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:RequestTag/${TagKey}",
+                "aws:ResourceTag/${TagKey}",
+                "aws:TagKeys"
+              ]
+            },
+            {
               "Name": "stream",
               "ConditionKeys": [
                 "aws:RequestTag/${TagKey}",
@@ -27817,6 +28697,13 @@
             },
             {
               "Name": "consumer",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}",
+                "aws:TagKeys"
+              ]
+            },
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}",
                 "aws:TagKeys"
@@ -27846,10 +28733,43 @@
           ]
         },
         {
+          "Name": "UpdateDeadLetterQueueRecordsVisibility",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
           "Name": "UpdateMaxRecordSize",
           "Resources": [
             {
               "Name": "stream",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "UpdateQueue",
+          "Resources": [
+            {
+              "Name": "queue",
+              "ConditionKeys": [
+                "aws:ResourceTag/${TagKey}"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "UpdateQueueRecordsVisibility",
+          "Resources": [
+            {
+              "Name": "queue",
               "ConditionKeys": [
                 "aws:ResourceTag/${TagKey}"
               ]
@@ -27928,6 +28848,15 @@
           "Name": "kmsKey",
           "ARNFormats": [
             "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "queue",
+          "ARNFormats": [
+            "arn:${Partition}:kinesis:${Region}:${Account}:queue/${QueueId}"
           ],
           "ConditionKeys": [
             "aws:ResourceTag/${TagKey}"
@@ -28482,6 +29411,22 @@
           ]
         },
         {
+          "Name": "AssociateRuntimeAlias",
+          "Resources": [
+            {
+              "Name": "runtimeAlias"
+            }
+          ]
+        },
+        {
+          "Name": "AssociateRuntimeVersion",
+          "Resources": [
+            {
+              "Name": "runtimeVersion"
+            }
+          ]
+        },
+        {
           "Name": "CheckpointDurableExecution",
           "Resources": [
             {
@@ -28558,6 +29503,30 @@
           ]
         },
         {
+          "Name": "CreateRuntime",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "CreateRuntimeAlias",
+          "Resources": [
+            {
+              "Name": "runtimeAlias"
+            }
+          ]
+        },
+        {
+          "Name": "CreateRuntimeVersion",
+          "Resources": [
+            {
+              "Name": "runtimeVersion"
+            }
+          ]
+        },
+        {
           "Name": "CreateWebFunction",
           "Resources": [
             {
@@ -28602,6 +29571,14 @@
           "Resources": [
             {
               "Name": "code signing config"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteDurableExecution",
+          "Resources": [
+            {
+              "Name": "durable execution"
             }
           ]
         },
@@ -28703,7 +29680,34 @@
               "Name": "function"
             },
             {
+              "Name": "runtime"
+            },
+            {
               "Name": "webFunction"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteRuntime",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteRuntimeAlias",
+          "Resources": [
+            {
+              "Name": "runtimeAlias"
+            }
+          ]
+        },
+        {
+          "Name": "DeleteRuntimeVersion",
+          "Resources": [
+            {
+              "Name": "runtimeVersion"
             }
           ]
         },
@@ -28952,7 +29956,26 @@
               "Name": "function"
             },
             {
+              "Name": "runtime"
+            },
+            {
               "Name": "webFunction"
+            }
+          ]
+        },
+        {
+          "Name": "GetRuntime",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "GetRuntimeAlias",
+          "Resources": [
+            {
+              "Name": "runtimeAlias"
             }
           ]
         },
@@ -28961,6 +29984,14 @@
           "Resources": [
             {
               "Name": "function"
+            }
+          ]
+        },
+        {
+          "Name": "GetRuntimeVersion",
+          "Resources": [
+            {
+              "Name": "runtimeVersion"
             }
           ]
         },
@@ -29142,6 +30173,25 @@
           ]
         },
         {
+          "Name": "ListRuntimeAliases",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "ListRuntimeVersions",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "ListRuntimes"
+        },
+        {
           "Name": "ListTags",
           "Resources": [
             {
@@ -29161,6 +30211,9 @@
             },
             {
               "Name": "networkConnector"
+            },
+            {
+              "Name": "runtime"
             },
             {
               "Name": "webFunction"
@@ -29204,6 +30257,14 @@
         },
         {
           "Name": "PassNetworkConnector"
+        },
+        {
+          "Name": "PauseDurableExecution",
+          "Resources": [
+            {
+              "Name": "durable execution"
+            }
+          ]
         },
         {
           "Name": "PublishLayerVersion",
@@ -29282,6 +30343,9 @@
               "Name": "function"
             },
             {
+              "Name": "runtime"
+            },
+            {
               "Name": "webFunction"
             }
           ]
@@ -29307,6 +30371,22 @@
           "Resources": [
             {
               "Name": "function"
+            }
+          ]
+        },
+        {
+          "Name": "RestoreRuntime",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "ResumeDurableExecution",
+          "Resources": [
+            {
+              "Name": "durable execution"
             }
           ]
         },
@@ -29388,6 +30468,9 @@
               "Name": "networkConnector"
             },
             {
+              "Name": "runtime"
+            },
+            {
               "Name": "webFunction"
             }
           ]
@@ -29420,6 +30503,9 @@
             },
             {
               "Name": "networkConnector"
+            },
+            {
+              "Name": "runtime"
             },
             {
               "Name": "webFunction"
@@ -29526,6 +30612,30 @@
           ]
         },
         {
+          "Name": "UpdateRuntime",
+          "Resources": [
+            {
+              "Name": "runtime"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateRuntimeAlias",
+          "Resources": [
+            {
+              "Name": "runtimeAlias"
+            }
+          ]
+        },
+        {
+          "Name": "UpdateRuntimeVersion",
+          "Resources": [
+            {
+              "Name": "runtimeVersion"
+            }
+          ]
+        },
+        {
           "Name": "UpdateWebFunctionEndpoint",
           "Resources": [
             {
@@ -29547,6 +30657,14 @@
         {
           "Name": "CreateFunction",
           "AuthorizedActions": [
+            {
+              "Name": "AssociateRuntimeAlias",
+              "Service": "lambda"
+            },
+            {
+              "Name": "AssociateRuntimeVersion",
+              "Service": "lambda"
+            },
             {
               "Name": "CreateFunction",
               "Service": "lambda"
@@ -29825,6 +30943,14 @@
           "Name": "UpdateFunctionConfiguration",
           "AuthorizedActions": [
             {
+              "Name": "AssociateRuntimeAlias",
+              "Service": "lambda"
+            },
+            {
+              "Name": "AssociateRuntimeVersion",
+              "Service": "lambda"
+            },
+            {
               "Name": "GetLayerVersion",
               "Service": "lambda"
             },
@@ -29955,6 +31081,33 @@
           "Name": "networkConnector",
           "ARNFormats": [
             "arn:${Partition}:lambda:${Region}:${Account}:network-connector:${NetworkConnectorId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "runtime",
+          "ARNFormats": [
+            "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "runtimeAlias",
+          "ARNFormats": [
+            "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}/alias/${Name}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
+        {
+          "Name": "runtimeVersion",
+          "ARNFormats": [
+            "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}/version/${Name}"
           ],
           "ConditionKeys": [
             "aws:ResourceTag/${TagKey}"
@@ -31660,6 +32813,14 @@
           ]
         },
         {
+          "Name": "GetBucketDefaultStorageClass",
+          "Resources": [
+            {
+              "Name": "bucket"
+            }
+          ]
+        },
+        {
           "Name": "GetBucketLocation",
           "Resources": [
             {
@@ -31785,6 +32946,14 @@
           "Resources": [
             {
               "Name": "bucket"
+            }
+          ]
+        },
+        {
+          "Name": "GetIncompleteUpload",
+          "Resources": [
+            {
+              "Name": "object"
             }
           ]
         },
@@ -32294,6 +33463,14 @@
         },
         {
           "Name": "PutBucketCORS",
+          "Resources": [
+            {
+              "Name": "bucket"
+            }
+          ]
+        },
+        {
+          "Name": "PutBucketDefaultStorageClass",
           "Resources": [
             {
               "Name": "bucket"
@@ -32903,6 +34080,9 @@
           ]
         },
         {
+          "Name": "GetBucketDefaultStorageClass"
+        },
+        {
           "Name": "GetBucketLogging",
           "AuthorizedActions": [
             {
@@ -33032,6 +34212,9 @@
               "Service": "s3"
             }
           ]
+        },
+        {
+          "Name": "PutBucketDefaultStorageClass"
         },
         {
           "Name": "PutBucketLogging",
@@ -33370,6 +34553,14 @@
           "Name": "CreateFileSystem"
         },
         {
+          "Name": "CreateMountSession",
+          "Resources": [
+            {
+              "Name": "file-system"
+            }
+          ]
+        },
+        {
           "Name": "CreateMountTarget",
           "Resources": [
             {
@@ -33606,6 +34797,14 @@
           ]
         },
         {
+          "Name": "DeleteStorageLensConfiguration",
+          "Resources": [
+            {
+              "Name": "StorageLens"
+            }
+          ]
+        },
+        {
           "Name": "DeleteTable",
           "Resources": [
             {
@@ -33670,10 +34869,42 @@
           ]
         },
         {
+          "Name": "DisassociateTableReplication",
+          "Resources": [
+            {
+              "Name": "Table"
+            }
+          ]
+        },
+        {
+          "Name": "GetChannel",
+          "Resources": [
+            {
+              "Name": "Table"
+            }
+          ]
+        },
+        {
           "Name": "GetNamespace",
           "Resources": [
             {
               "Name": "TableBucket"
+            }
+          ]
+        },
+        {
+          "Name": "GetStorageLensConfiguration",
+          "Resources": [
+            {
+              "Name": "StorageLens"
+            }
+          ]
+        },
+        {
+          "Name": "GetStorageLensDashboard",
+          "Resources": [
+            {
+              "Name": "StorageLens"
             }
           ]
         },
@@ -33854,6 +35085,9 @@
           ]
         },
         {
+          "Name": "ListStorageLensConfigurations"
+        },
+        {
           "Name": "ListTableBuckets"
         },
         {
@@ -33879,10 +35113,21 @@
           "Name": "ListTagsForResource",
           "Resources": [
             {
+              "Name": "StorageLens"
+            },
+            {
               "Name": "Table"
             },
             {
               "Name": "TableBucket"
+            }
+          ]
+        },
+        {
+          "Name": "PutStorageLensConfiguration",
+          "Resources": [
+            {
+              "Name": "StorageLens"
             }
           ]
         },
@@ -34026,6 +35271,9 @@
           "Name": "TagResource",
           "Resources": [
             {
+              "Name": "StorageLens"
+            },
+            {
               "Name": "Table"
             },
             {
@@ -34036,6 +35284,9 @@
         {
           "Name": "UntagResource",
           "Resources": [
+            {
+              "Name": "StorageLens"
+            },
             {
               "Name": "Table"
             },
@@ -34164,6 +35415,15 @@
         }
       ],
       "Resources": [
+        {
+          "Name": "StorageLens",
+          "ARNFormats": [
+            "arn:${Partition}:s3tables:${Region}:${Account}:storage-lens/${StorageLensId}"
+          ],
+          "ConditionKeys": [
+            "aws:ResourceTag/${TagKey}"
+          ]
+        },
         {
           "Name": "Table",
           "ARNFormats": [
@@ -36517,6 +37777,9 @@
           "Name": "GetCallerIdentity"
         },
         {
+          "Name": "GetCertificate"
+        },
+        {
           "Name": "GetDelegatedAccessToken"
         },
         {
@@ -36528,13 +37791,22 @@
           ]
         },
         {
+          "Name": "GetScopedCredentials"
+        },
+        {
           "Name": "GetServiceBearerToken"
         },
         {
           "Name": "GetSessionToken"
         },
         {
+          "Name": "GetTrustBundles"
+        },
+        {
           "Name": "GetWebIdentityToken"
+        },
+        {
+          "Name": "IssueWorkloadIdentityContext"
         },
         {
           "Name": "SetContext",
@@ -36554,6 +37826,9 @@
               "Name": "role"
             }
           ]
+        },
+        {
+          "Name": "SetWebIdentityTokenScope"
         },
         {
           "Name": "TagGetWebIdentityToken"
@@ -36617,6 +37892,9 @@
               "Name": "amplify-app"
             },
             {
+              "Name": "amplifygen3-app"
+            },
+            {
               "Name": "apigateway"
             },
             {
@@ -36624,6 +37902,9 @@
             },
             {
               "Name": "appsync"
+            },
+            {
+              "Name": "elb-proxy"
             },
             {
               "Name": "loadbalancer/app/"
@@ -36784,6 +38065,9 @@
               "Name": "amplify-app"
             },
             {
+              "Name": "amplifygen3-app"
+            },
+            {
               "Name": "apigateway"
             },
             {
@@ -36791,6 +38075,9 @@
             },
             {
               "Name": "appsync"
+            },
+            {
+              "Name": "elb-proxy"
             },
             {
               "Name": "loadbalancer/app/"
@@ -36808,6 +38095,17 @@
         },
         {
           "Name": "GetDecryptedAPIKey"
+        },
+        {
+          "Name": "GetEvent",
+          "Resources": [
+            {
+              "Name": "webacl"
+            }
+          ]
+        },
+        {
+          "Name": "GetEventActor"
         },
         {
           "Name": "GetIPSet",
@@ -36911,6 +38209,9 @@
               "Name": "amplify-app"
             },
             {
+              "Name": "amplifygen3-app"
+            },
+            {
               "Name": "apigateway"
             },
             {
@@ -36918,6 +38219,9 @@
             },
             {
               "Name": "appsync"
+            },
+            {
+              "Name": "elb-proxy"
             },
             {
               "Name": "loadbalancer/app/"
@@ -36941,6 +38245,20 @@
         },
         {
           "Name": "ListAvailableManagedRuleGroups"
+        },
+        {
+          "Name": "ListEventActors"
+        },
+        {
+          "Name": "ListEvents"
+        },
+        {
+          "Name": "ListEventsByWebACL",
+          "Resources": [
+            {
+              "Name": "webacl"
+            }
+          ]
         },
         {
           "Name": "ListIPSets"
@@ -36967,7 +38285,13 @@
               "Name": "amplify-app"
             },
             {
+              "Name": "amplifygen3-app"
+            },
+            {
               "Name": "apprunner"
+            },
+            {
+              "Name": "elb-proxy"
             },
             {
               "Name": "userpool"
@@ -37155,6 +38479,12 @@
           ]
         },
         {
+          "Name": "amplifygen3-app",
+          "ARNFormats": [
+            "arn:${Partition}:amplifygen3:${Region}:${Account}:app/${AppName}"
+          ]
+        },
+        {
           "Name": "apigateway",
           "ARNFormats": [
             "arn:${Partition}:apigateway:${Region}::/restapis/${ApiId}/stages/${StageName}"
@@ -37170,6 +38500,12 @@
           "Name": "appsync",
           "ARNFormats": [
             "arn:${Partition}:appsync:${Region}:${Account}:apis/${GraphQLAPIId}"
+          ]
+        },
+        {
+          "Name": "elb-proxy",
+          "ARNFormats": [
+            "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:proxy/${ProxyName}:${ProxyId}"
           ]
         },
         {
@@ -37236,31 +38572,31 @@
     }
   },
   "sources": {
-    "https://schema.cloudformation.ap-northeast-2.amazonaws.com/CloudformationSchema.zip": "018a702bb09136201c77313634c92f6abed5e40d4f7462483b0c9b0581b95c2b",
-    "https://servicereference.us-east-1.amazonaws.com/v1/budgets/budgets.json": "8ac73d63b48998e38c365e037c5c54086a6871096c00ab53db1b9fa4abfca413",
-    "https://servicereference.us-east-1.amazonaws.com/v1/cloudformation/cloudformation.json": "49cc6549b4ca05328b0e94c7054b70e81043d19e3f5ab5d98a1fe190de37eb65",
+    "https://schema.cloudformation.ap-northeast-2.amazonaws.com/CloudformationSchema.zip": "9d24b0eb49f002359e8302ccfa8f7f196e9cebf0b6330a0b64a2d4ca0a3f7444",
+    "https://servicereference.us-east-1.amazonaws.com/v1/budgets/budgets.json": "b03acc85185d316a93cc76e573113cd2c12db7623208424606329c1f04a983eb",
+    "https://servicereference.us-east-1.amazonaws.com/v1/cloudformation/cloudformation.json": "04b63733bfef05cd5f5d53ed7230c3f1b0853b82bcbd68c2b2dc699b0496ac4a",
     "https://servicereference.us-east-1.amazonaws.com/v1/cloudfront/cloudfront.json": "efc26446a6395ce5fce715f1b2e387a6b1d425914489cd80982ae34468f5ca7e",
-    "https://servicereference.us-east-1.amazonaws.com/v1/cloudwatch/cloudwatch.json": "81b24e861675c940a101b71ba6cc6eed41d28d5a2739d449a922d2ccf96e78a3",
-    "https://servicereference.us-east-1.amazonaws.com/v1/cognito-idp/cognito-idp.json": "484d0f04cf62747375d43d1d672ecd6ffbd9dc1e7a98a3e226960db1f85d9bff",
+    "https://servicereference.us-east-1.amazonaws.com/v1/cloudwatch/cloudwatch.json": "4a2365d94641dc562b5e340835bd8ebb929083d20c0a07024946e10de78dd22a",
+    "https://servicereference.us-east-1.amazonaws.com/v1/cognito-idp/cognito-idp.json": "5c76726639c160262dd1c90bbd1d0a876f16a439532b61fd7d096a119bc9b1ca",
     "https://servicereference.us-east-1.amazonaws.com/v1/dynamodb/dynamodb.json": "b0e865d3107e77c9e71faffaf7969fffba2fc841a3463c972f77495aeec94bac",
-    "https://servicereference.us-east-1.amazonaws.com/v1/ec2/ec2.json": "ef963b053ec7bf132a7b2d04a7498d056eb4ce18ad428a7ff0082d0c9118c41c",
+    "https://servicereference.us-east-1.amazonaws.com/v1/ec2/ec2.json": "05b9a2b48f2687bf774af007b85c6c31282be20f8785dbf9abc43b8f14255cc5",
     "https://servicereference.us-east-1.amazonaws.com/v1/ecr/ecr.json": "bd92badabf8462ee76fa92f8914d8957a148747e35475e822efaba178651a064",
-    "https://servicereference.us-east-1.amazonaws.com/v1/elasticfilesystem/elasticfilesystem.json": "d9b274d8b9856c2df28d41086e27985cb29e73ff46883dfecb9d5dcedd8fbed4",
-    "https://servicereference.us-east-1.amazonaws.com/v1/events/events.json": "fade9b3dd9076195a11eb4fcd065477dcf83c135effe2d32b24647fd88484f6d",
+    "https://servicereference.us-east-1.amazonaws.com/v1/elasticfilesystem/elasticfilesystem.json": "a4704961de5bad26b5eb7d48889237f81be3c95a50487994ab1dcd738ccfb73c",
+    "https://servicereference.us-east-1.amazonaws.com/v1/events/events.json": "75c9ea5e8dff4d4c0973593bbe219d68ce7be1b04f3b179fde2933d49b33276c",
     "https://servicereference.us-east-1.amazonaws.com/v1/firehose/firehose.json": "51442837b434b49384d263663b17cbb7b618fefb2dfc0c9062aeeeac66bd060c",
-    "https://servicereference.us-east-1.amazonaws.com/v1/iam/iam.json": "64bbb6ee09c1ef7757b3cc32106cd26d4067b54142f8b873b5cab8a20a372191",
-    "https://servicereference.us-east-1.amazonaws.com/v1/kinesis/kinesis.json": "af98822c350c23646b77e509fb3f025708fa7426d8778ded46d5bc366349cf93",
-    "https://servicereference.us-east-1.amazonaws.com/v1/kms/kms.json": "85377382ef857be893afce73c8b73c92aa31979742abd676ba3e357fd3890932",
-    "https://servicereference.us-east-1.amazonaws.com/v1/lambda/lambda.json": "3814dfcc29ecbf550f314e098070da1539fa142c8ee1b971ac851e0b0b8db385",
-    "https://servicereference.us-east-1.amazonaws.com/v1/logs/logs.json": "5e16b4603657001213b545db6d8e29356d15e24a179c927a699a91a8080796ad",
-    "https://servicereference.us-east-1.amazonaws.com/v1/s3/s3.json": "42a0406559f357e77fad1e4a77c1d3d9aa62bc90da4dd990c13149ae92147c6d",
-    "https://servicereference.us-east-1.amazonaws.com/v1/s3files/s3files.json": "1fc9580122a899884d46e7159c48983e8ff2680288d534c63a47c3fa0d8c7276",
-    "https://servicereference.us-east-1.amazonaws.com/v1/s3tables/s3tables.json": "98fce09e197aef7daa452b4e6fff93ff42a4ac0037fa655152bae3dce78af4e2",
+    "https://servicereference.us-east-1.amazonaws.com/v1/iam/iam.json": "c0454cd1fdb21c71935e07df1682de219824d927eb299722980590669549537c",
+    "https://servicereference.us-east-1.amazonaws.com/v1/kinesis/kinesis.json": "be519fe443c47cc40153d5c07d4531c196dd610a69ac17598c3bcc88d7048041",
+    "https://servicereference.us-east-1.amazonaws.com/v1/kms/kms.json": "8b6fbeb7814c23d6d5c67ab48ac793e9fce6133ca3fb50ee8b9b195081cfa649",
+    "https://servicereference.us-east-1.amazonaws.com/v1/lambda/lambda.json": "4500c4245dddee8908caff0c9544e95815aa010c5039a9d8f188567cd615c719",
+    "https://servicereference.us-east-1.amazonaws.com/v1/logs/logs.json": "3c39d1980daecdcd70b6facfcde895c6018266cedd5de3fa7ecc1f2b883cd31a",
+    "https://servicereference.us-east-1.amazonaws.com/v1/s3/s3.json": "7cf5d48bf27da21c242c2a4f389ff874b9d526f8c431a58791d8f8112d661ccb",
+    "https://servicereference.us-east-1.amazonaws.com/v1/s3files/s3files.json": "dbcd3e380b90631f708adf866f25394faab40ca4d58a3083a3f33cd1e46a38c2",
+    "https://servicereference.us-east-1.amazonaws.com/v1/s3tables/s3tables.json": "e11e5eea7cccab16a389d1e6309d0f9aef3f01960e841c24a5683ece1c6777ba",
     "https://servicereference.us-east-1.amazonaws.com/v1/scheduler/scheduler.json": "e76994420811a151e6fed96513a050bab62a6a35545395950c58ba79096f22cd",
     "https://servicereference.us-east-1.amazonaws.com/v1/sns/sns.json": "36396847c543959df076d04811fa0fc7895a19ab31d946b3aacd0464c4433ed3",
     "https://servicereference.us-east-1.amazonaws.com/v1/sqs/sqs.json": "ab3025f946395ff6dface0582385527a45435b149fdd3e99e3ee9e3d2eafd541",
     "https://servicereference.us-east-1.amazonaws.com/v1/ssm/ssm.json": "933c5f3629115041fb0f1692c1c0deaae51efce1c6a8eba1e3a1329c4b3115c5",
-    "https://servicereference.us-east-1.amazonaws.com/v1/sts/sts.json": "06caa6df94aada85e79390a4089d786e4823820bf16dd0672f9b6bed4f96e5c4",
-    "https://servicereference.us-east-1.amazonaws.com/v1/wafv2/wafv2.json": "265d112dce2ea2326ee1a2ab14f17bf58b6191cb4d818bf73e1f41bb98b344f1"
+    "https://servicereference.us-east-1.amazonaws.com/v1/sts/sts.json": "7678b7c6ad69c28b0edcead0a8c6f07667c583076f3eae75eaac23fc495bd91e",
+    "https://servicereference.us-east-1.amazonaws.com/v1/wafv2/wafv2.json": "71a95ee04ac796ce74af98a78c8a4ac9c90f443e8f2efaa529f3b2f6b5ff768b"
   }
 }

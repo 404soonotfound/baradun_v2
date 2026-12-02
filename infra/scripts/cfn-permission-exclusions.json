@@ -145,6 +145,11 @@
       "reason": "VPC Lambda 미사용"
     },
     {
+      "permissions": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
+      "absentProperties": ["Code/ImageUri"],
+      "reason": "컨테이너 이미지 함수 미사용. 모든 함수는 CDK zip 자산(Code/S3Bucket·S3Key)"
+    },
+    {
       "permissions": [
         "elasticfilesystem:DescribeMountTargets",
         "s3files:ListMountTargets"
@@ -297,8 +302,8 @@
         "s3:GetBucketDefaultStorageClass",
         "s3:PutBucketDefaultStorageClass"
       ],
-      "notInReference": true,
-      "reason": "현재 공개 SAR의 Action·Operation 양쪽에 없는 스키마 문자열. 추측한 IAM Action을 만들지 않음"
+      "noSchemaProperty": true,
+      "reason": "2026-12 SAR에 정식 Action으로 생겼지만 AWS::S3::Bucket 스키마에 대응 속성이 없어 템플릿이 기본 스토리지 클래스를 지정할 수 없음. 실행 정책에 넣지 않음(GH-574 사용자 결정)"
     },
     {
       "permissions": ["s3:PutAccelerateConfiguration"],
