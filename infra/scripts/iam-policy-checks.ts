@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export const MAX_MANAGED_POLICY_CHARS = 6144;
 export const CFN_LIFECYCLE_HANDLERS = [
   "create",
@@ -314,6 +316,37 @@ export function statementScopeErrors(
     }
   }
   return errors;
+}
+
+// 고정본에는 검사에 쓰는 부분만 남김. fingerprint면 중첩 정의까지 포함한 속성 지문을 더함.
+export function schemaSummary(
+  schema: CfnSchema & { properties?: unknown; definitions?: unknown },
+  fingerprint: boolean,
+): CfnSchema {
+  const { typeName, handlers, tagging, properties, definitions } = schema;
+  if (!fingerprint) return { typeName, handlers, tagging };
+  const propertiesSha256 = createHash("sha256")
+    .update(JSON.stringify({ properties, definitions }))
+    .digest("hex");
+  return { typeName, handlers, tagging, propertiesSha256 };
+}
+
+// 최신 감사에서 속성 지문이 달라진 종류를 따로 보고해 noSchemaProperty 재검토 대상을 바로 보이게 함.
+export function propertyFingerprintChanges(
+  pinned: Record<string, CfnSchema>,
+  latest: Record<string, CfnSchema>,
+): string[] {
+  return Object.keys(latest)
+    .filter(
+      (type) =>
+        latest[type].propertiesSha256 &&
+        pinned[type]?.propertiesSha256 !== latest[type].propertiesSha256,
+    )
+    .sort()
+    .map(
+      (type) =>
+        `${type}: 스키마 속성 정의가 바뀜. noSchemaProperty 제외 재검토 필요`,
+    );
 }
 
 function hasProperty(value: unknown, path: string[]): boolean {
