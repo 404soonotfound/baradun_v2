@@ -8,7 +8,7 @@
 - **운영자 사이트 시연**: <https://admin.baradun.app/login/demo/> (예시 데이터만 보이는 시연 계정은 요청하면 드립니다.)
 - 두 주소는 V2 운영 전환을 준비하고 있습니다. 전환 전에는 열리지 않거나 이전 버전이 보일 수 있습니다.
 - **주요 스택**: TypeScript, Next.js 16 정적 내보내기, AWS Lambda·DynamoDB·S3·CloudFront(AWS CDK), Vitest, Playwright
-- **해변 수**: 222곳(2026-11-17 기준 `data/beaches/`의 해변 파일 수)
+- **해변 수**: 235곳(2026-12-03 기준 `data/beaches/`의 공개 해변 파일 수). 지정 해수욕장 222곳과 지정 해수욕장이 아닌 해변 13곳
 
 ## 하는 일과 하지 않는 일
 
