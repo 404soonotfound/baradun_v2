@@ -283,8 +283,11 @@ describe("ID와 slug 사전검증", () => {
     f.put("ids-input.json", { ids: { [idKey(sources[0])]: "b0092", [idKey(sources[1])]: "b0093" } });
     const evidencePath = join(f.root, "input/beach-zone-evidence.json");
     const evidence = JSON.parse(readFileSync(evidencePath, "utf8"));
-    for (const e of evidence.beaches)
-      e.release_exclusion = { items: [{ type: "NOT_DESIGNATED_2026", reason: "자동 제외 고정 픽스처" }] };
+    // 지정 목록 밖 사유만으로는 제외되지 않으므로(BRD-73) L1 미검증 사유를 함께 둠
+    for (const e of evidence.beaches) {
+      Object.assign(e, { land_status: "UNVERIFIED", land_zone: "" });
+      e.release_exclusion = { items: [{ type: "L1_OVER_100M", reason: "자동 제외 고정 픽스처" }, { type: "NOT_DESIGNATED_2026", reason: "자동 제외 고정 픽스처" }] };
+    }
     f.put("input/beach-zone-evidence.json", evidence);
     const initial = f.build();
     expect(initial.draft.beaches).toEqual([]);
@@ -366,4 +369,34 @@ it("check:coverage CLI가 최종 출력에서 성공하고 hidden 불일치에�
   const bad = run();
   expect(bad.status).toBe(1);
   expect(bad.stderr).toContain("hidden 불일치");
+});
+
+describe("2026 지정 목록 밖 해변(BRD-73)", () => {
+  const notDesignated = (f) => {
+    const path = join(f.root, "input/beach-zone-evidence.json");
+    const evidence = JSON.parse(readFileSync(path, "utf8"));
+    for (const e of evidence.beaches) {
+      e.release_exclusion = { items: [{ type: "NOT_DESIGNATED_2026", reason: "지정 목록 밖 고정 픽스처" }] };
+      e.official_address_2026 = { basis: "공식 현황 미연결 고정 픽스처" };
+    }
+    f.put("input/beach-zone-evidence.json", evidence);
+  };
+  it("지정 목록 밖 사유만 있으면 '○○해변'·undesignated_beach로 공개하고 운영 기간은 null", () => {
+    const f = fixture(); notDesignated(f);
+    const plan = f.build();
+    expect(plan.draft.beaches[0]).toMatchObject({ kind: "undesignated_beach", name: { ko: "강문해변", en: "Gangmun Beach" }, hidden: false });
+    expect(plan.matrix[0]).toMatchObject({ stage: "SOURCE_CANDIDATE", exclusion: "" });
+    const meta = JSON.parse(plan.files.get(join(f.root, "output/data/beach-meta.json")));
+    expect(meta.beaches.b0001).toMatchObject({ aliases: ["강문", "강문해수욕장"], season: { 2026: null } });
+  });
+  it("지정 해수욕장은 그대로 beach·'○○해수욕장'", () => {
+    expect(fixture().build().draft.beaches[0]).toMatchObject({ kind: "beach", name: { ko: "강문해수욕장" } });
+  });
+  it("장소 종류가 근거와 다르면 초안 검사가 실패함", () => {
+    const f = fixture(); notDesignated(f);
+    const { draft } = f.build();
+    draft.beaches[0].kind = "beach";
+    const results = checkDraft({ draft, coverageDir: f.options.coverageDir, regions: f.options.regions, quiet: true });
+    expect(results.flatMap((r) => r.errors).join("\n")).toMatch(/b0001: 장소 종류가 지정 목록 연결 결과와 다름\(beach, 근거 undesignated_beach\)/);
+  });
 });
