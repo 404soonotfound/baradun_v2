@@ -215,7 +215,7 @@ const kstParts = (ms) => {
 };
 
 // 지금 받을 수 있는 가장 늦은 발표 시각(KST). 단기 02·05·…·23시(활용가이드: 발표 10분 뒤 제공)
-// 중기 06·18시는 제공 시각 근거가 없어 1시간 여유를 둠(덜 기다려 '행 없음'을 대응 오류로 읽지 않게)
+// 중기 18시(2026-11-26부터 하루 1회)는 제공 시각 근거가 없어 1시간 여유를 둠(덜 기다려 '행 없음'을 대응 오류로 읽지 않게)
 function latestBase(nowMs, hours, delayMinutes) {
   for (let back = 0; back < 48; back += 1) {
     const ms = nowMs - back * 60 * 60 * 1000;
@@ -264,13 +264,13 @@ async function call(op, params) {
 }
 
 // 격자·구역·지점마다 한 번씩 호출. 실패 목록을 돌려줌(키·주소는 남기지 않음)
-// 중기예보는 발표가 늦게 올라오는 날이 있어(행 없음 code 03) 그때만 직전 발표(12시간 전)로 한 번 더 확인함
+// 중기예보는 발표가 늦게 올라오는 날이 있어(행 없음 code 03) 그때만 직전 발표(하루 전 18시)로 한 번 더 확인함
 // 직전 발표에도 없으면 실패로 남김. 기록에는 실제로 확인한 발표 시각을 모두 남김
 async function verify(areas, key) {
   const now = Date.now();
   const short = latestBase(now, [2, 5, 8, 11, 14, 17, 20, 23], 10);
-  const mid = latestBase(now, [6, 18], 60);
-  const midPrev = latestBase(now - 12 * 60 * 60 * 1000, [6, 18], 60);
+  const mid = latestBase(now, [18], 60);
+  const midPrev = latestBase(now - 24 * 60 * 60 * 1000, [18], 60);
   const midUsed = new Set();
   const sets = codeSets(areas);
   const failures = [];
