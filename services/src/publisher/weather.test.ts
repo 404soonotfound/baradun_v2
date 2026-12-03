@@ -257,9 +257,26 @@ describe("중기 하늘 글자", () => {
     expect(parseWf("흐리고 눈")).toEqual({ sky: "cloudy", precip: "snow" });
   });
 
+  it("강수 앞 '한때'는 떼고 읽음(실제 응답 '흐리고 한때 비', #589)", () => {
+    expect(parseWf("흐리고 한때 비")).toEqual({
+      sky: "cloudy",
+      precip: "rain",
+    });
+    expect(parseWf("구름많고 한때 비/눈")).toEqual({
+      sky: "mostlyCloudy",
+      precip: "rainSnow",
+    });
+  });
+
   it("모르는 글자·뒤가 빠진 글자는 null", () => {
     expect(parseWf("흐리고")).toBeNull();
     expect(parseWf("맑음 비")).toBeNull();
     expect(parseWf("황사")).toBeNull();
+    // '한때'만 떼고, 강수가 없거나 다른 꾸밈말·자리면 그대로 모르는 글자
+    expect(parseWf("흐리고 한때")).toBeNull();
+    expect(parseWf("맑음 한때 비")).toBeNull();
+    expect(parseWf("흐리고 가끔 비")).toBeNull();
+    expect(parseWf("한때 흐리고 비")).toBeNull();
+    expect(parseWf("흐리고 한때 황사")).toBeNull();
   });
 });
