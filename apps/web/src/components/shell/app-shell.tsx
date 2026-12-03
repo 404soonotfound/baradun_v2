@@ -5,6 +5,7 @@ import {
   type LanguageNoticeText,
 } from "@/components/language-notice";
 import { Onboarding } from "@/components/onboarding/onboarding";
+import { SCROLL_TITLE_BAR_ROOT_ID } from "@/components/shell/scroll-title-bar-root";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TabBar } from "@/components/shell/tab-bar";
 import { TopNav } from "@/components/shell/top-nav";
@@ -52,6 +53,9 @@ export async function AppShell({
       >
         {t("skipToContent")}
       </a>
+      {/* 모바일 탭 화면의 스크롤 제목 바 자리(#321). 화면 맨 위에 붙으므로 Tab 순서도 건너뛰기 링크 바로 뒤.
+          당겨서 새로고침(transform)이 걸리는 본문 밖이라 fixed가 화면 기준으로 잡힘 */}
+      <div id={SCROLL_TITLE_BAR_ROOT_ID} />
       <TopNav beachIds={beaches.map((beach) => beach.id)} />
 
       {/* 모바일은 본문을 화면 높이 이상으로 잡아 바닥글이 첫 화면에 들어오지 않게 함(GH-218 CLS)

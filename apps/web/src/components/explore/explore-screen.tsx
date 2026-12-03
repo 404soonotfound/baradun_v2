@@ -15,6 +15,7 @@ import { NearbyButton } from "@/components/map/nearby-button";
 import { MapView, type MapFocus } from "@/components/map/map-view";
 import { RegionSheet } from "@/components/region/region-sheet";
 import { SampleNote } from "@/components/sample-note";
+import { ScrollTitleBar } from "@/components/shell/scroll-title-bar";
 import { SituationBanner } from "@/components/situation-banner";
 import { KmaSourceNote } from "@/components/source-note";
 import { Banner } from "@/components/ui/banner";
@@ -399,6 +400,23 @@ export function ExploreScreen({
 
   return (
     <PullToRefresh refreshing={refreshing} onRefresh={triggerRefresh}>
+      {/* 스크롤 제목 바(모바일, #321): 화면 이름 + 지역 칩만(활동 없음 D14-15) + 검색 */}
+      <ScrollTitleBar
+        targetRef={titleRef}
+        locale={locale}
+        title={t("pages.explore")}
+      >
+        <Chip
+          variant="sel"
+          aria-haspopup="dialog"
+          aria-label={t("home.top.changeRegion", { region: regionLabel })}
+          onClick={regionSheet.show}
+          className="max-w-full"
+        >
+          <span className="min-w-0 truncate">{regionLabel}</span>
+        </Chip>
+      </ScrollTitleBar>
+
       {/* 머리(D29-6): 제목 + 오른쪽 지역 버튼 → (모바일) 검색 입구 → 요약 한 줄 + 글자 버튼 '새로고침'. PC는 목록·지도 위 전체 폭 */}
       <div className="mb-3 flex flex-col gap-[11px] lg:mb-5 lg:gap-3">
         <div className="flex items-center justify-between gap-2">

@@ -26,6 +26,7 @@ import { HEAD_ACTION_CLASS } from "@/components/home/section-head";
 import { RegionCountCard } from "@/components/home/region-count-card";
 import { RegionSheet } from "@/components/region/region-sheet";
 import { SampleNote } from "@/components/sample-note";
+import { ScrollTitleBar } from "@/components/shell/scroll-title-bar";
 import { SituationBanner } from "@/components/situation-banner";
 import { KmaSourceNote } from "@/components/source-note";
 import { PullToRefresh, RefreshButton } from "@/components/ui/pull-to-refresh";
@@ -457,6 +458,15 @@ export function HomeScreen({
           nearby={regionNearby}
           onPickRegion={regionSheet.show}
         />
+        {/* 스크롤 제목 바(모바일, #321): 홈은 상단 줄과 같은 로고 + 지역 버튼 + 검색 */}
+        <ScrollTitleBar targetRef={titleRef} locale={locale} logo>
+          <RegionButton
+            label={regionLabel}
+            nearby={regionNearby}
+            onClick={regionSheet.show}
+            className="-ml-1"
+          />
+        </ScrollTitleBar>
         {/* PC: 왼쪽 글(지역 · 제목 · 요약 · 배너 · 활동 타일) | 오른쪽 '지금 전국 바다'(11/5 홈 v3 시안) */}
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_520px] lg:items-center lg:gap-10">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-3">

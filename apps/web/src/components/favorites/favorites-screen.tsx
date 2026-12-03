@@ -11,6 +11,7 @@ import { FavoritesList } from "@/components/favorites/favorites-list";
 import { FavoritesSummary } from "@/components/favorites/favorites-summary";
 import { FavoritesTable } from "@/components/favorites/favorites-table";
 import { SampleNote } from "@/components/sample-note";
+import { ScrollTitleBar } from "@/components/shell/scroll-title-bar";
 import { SituationBanner } from "@/components/situation-banner";
 import { KmaSourceNote } from "@/components/source-note";
 import { Button } from "@/components/ui/button";
@@ -279,6 +280,13 @@ export function FavoritesScreen({
       ref={containerRef}
       className="flex flex-col gap-3.5 pt-4 lg:mx-auto lg:w-full lg:max-w-[1036px] lg:pt-0"
     >
+      {/* 스크롤 제목 바(모바일, #321): 거르는 칩이 없어 화면 이름 + 검색 */}
+      <ScrollTitleBar
+        targetRef={titleRef}
+        locale={locale}
+        title={t("pages.favorites")}
+      />
+
       {/* 머리(D29-6): 제목 + 오른쪽 [즐겨찾기 n | 최근 본](260px) */}
       <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
         <h1
