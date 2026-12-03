@@ -47,6 +47,16 @@
     );
   }
 
+  /* 모바일 탭 화면: 위에 붙는 스크롤 제목 바(scroll-title-bar.tsx, standalone은 안전 영역 포함)에
+     포커스가 가려지지 않게 그만큼 띄워 스크롤함(WCAG 2.4.11, #321) */
+  @media (width < 64rem) {
+    html:has([data-scroll-title-bar]) {
+      scroll-padding-top: calc(
+        var(--spacing-titlebar) + env(safe-area-inset-top) + var(--spacing) * 2
+      );
+    }
+  }
+
   /* PC(lg): 아래 탭 막대가 없고 위에 붙는 메뉴(h-16, top-nav.tsx)가 있어 그 아래로 띄움 */
   @media (width >= 64rem) {
     html {

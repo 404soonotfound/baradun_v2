@@ -16,7 +16,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import {
   LocationRetryButton,
@@ -24,6 +30,7 @@ import {
 } from "@/components/location-retry";
 import { WaveIcon } from "@/components/logo-mark";
 import { RegionSheet } from "@/components/region/region-sheet";
+import { ScrollTitleBar } from "@/components/shell/scroll-title-bar";
 import {
   SETTINGS_COLUMNS,
   SETTINGS_PANELS,
@@ -100,6 +107,7 @@ export function SettingsScreen({
 }) {
   const t = useTranslations("settings");
   const tp = useTranslations("pages");
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const resetSheet = useSheet("device-reset");
   const panel = useSyncExternalStore(
     subscribePanel,
@@ -129,7 +137,18 @@ export function SettingsScreen({
     <div
       className={cn("flex flex-col gap-[18px] pt-4 lg:pt-0", SETTINGS_WIDTH)}
     >
-      <h1 className="text-title-xl text-text-default lg:sr-only">
+      {/* 스크롤 제목 바(모바일, #321): 거르는 칩이 없어 화면 이름 + 검색 */}
+      <ScrollTitleBar
+        targetRef={titleRef}
+        locale={locale}
+        title={tp("settings")}
+      />
+      {/* 바가 숨으며 포커스를 잃을 때 옮겨 올 자리라 tabIndex -1 */}
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="text-title-xl text-text-default outline-none lg:sr-only"
+      >
         {tp("settings")}
       </h1>
 
