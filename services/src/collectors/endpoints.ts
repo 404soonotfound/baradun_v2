@@ -16,9 +16,10 @@ export const ENDPOINTS = {
   catalog: "https://apis.data.go.kr/B551011/KorService2",
 } as const;
 
-// 날씨 발표 시(KST). 실황은 매시, 단기예보 하루 8회, 중기예보 하루 2회
+// 날씨 발표 시(KST). 실황은 매시, 단기예보 하루 8회, 중기예보 하루 1회(18시)
+// 중기예보 06시 발표는 2026-11-26부터 없음(공공데이터포털 15059468 안내, #591). 06시를 부르면 행 없음(code 03)
 export const WEATHER_ISSUE_HOURS = {
   now: Array.from({ length: 24 }, (_, h) => h),
   short: [2, 5, 8, 11, 14, 17, 20, 23],
-  mid: [6, 18],
+  mid: [18],
 } as const;

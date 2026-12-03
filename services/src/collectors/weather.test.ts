@@ -27,15 +27,16 @@ const SHORT_0800 = fixture("vilage-93-133-202611050200.json").replaceAll(
   '"baseTime":"0800"',
 );
 const NOW_0900 = fixture("ncst-20261105-0900.json");
-const LAND_0600 = fixture("midland-202611050600.json");
-const TA_0600 = fixture("midta-202611050600.json");
+// 중기는 실행 시각(KST 09:15)에 받는 전날 18:00 발표 응답(4일 칸 없음)
+const LAND_1800 = fixture("midland-202611041800.json");
+const TA_1800 = fixture("midta-202611041800.json");
 const KEY = "WEATHER-KEY-SECRET";
 const AREAS: WeatherAreas = {
   grids: [{ nx: 93, ny: 133 }],
   land: ["11D20000"],
   ta: ["11D20501"],
 };
-const RUN_AT = "2026-11-05T00:15:00Z"; // KST 09:15 → 실황 09:00 · 단기 08:00 · 중기 06:00
+const RUN_AT = "2026-11-05T00:15:00Z"; // KST 09:15 → 실황 09:00 · 단기 08:00 · 중기 전날 18:00(하루 1회, #591)
 
 type Reply = HttpResult | string;
 const ok = (body: string): HttpResult => ({
@@ -48,8 +49,8 @@ const op = (url: string) => new URL(url).pathname.split("/").at(-1)!;
 const REAL: Record<string, Reply> = {
   getUltraSrtNcst: NOW_0900,
   getVilageFcst: SHORT_0800,
-  getMidLandFcst: LAND_0600,
-  getMidTa: TA_0600,
+  getMidLandFcst: LAND_1800,
+  getMidTa: TA_1800,
 };
 
 function setup(
@@ -127,9 +128,14 @@ describe("collectWeather", () => {
       temperature: 11.2,
     });
     expect(s.short!["93,133"]!.issuedAt).toBe("2026-11-04T23:00:00Z");
+    // 06시 발표는 2026-11-26부터 없어 부르지 않음(#591). 전날 18시 발표를 받음
+    const midTmFc = urls
+      .filter((u) => op(u).startsWith("getMid"))
+      .map((u) => new URL(u).searchParams.get("tmFc"));
+    expect(midTmFc).toEqual(["202611041800", "202611041800"]);
     expect(Object.keys(s.mid!.land["11D20000"]!)[0]).toBe("2026-11-09");
     expect(s.mid!.ta["11D20501"]!["2026-11-09"]).toMatchObject({
-      issuedAt: "2026-11-04T21:00:00Z",
+      issuedAt: "2026-11-04T09:00:00Z",
     });
     expect(
       await ops.claimSlot(WEATHER_JOB, "202611050915", "next", Date.now(), 1),
@@ -649,9 +655,9 @@ describe("latestBase", () => {
     expect(
       latestBase(Date.parse("2026-11-04T23:05:00Z"), [2, 5, 8], 10),
     ).toMatchObject({ date: "20261105", time: "0500" });
-    // KST 06:30 → 중기 06:00은 1시간 전이라 아직 전날 18:00
+    // KST 18:30 → 중기 18:00은 1시간이 안 지나 아직 전날 18:00(하루 1회 발표, #591)
     expect(
-      latestBase(Date.parse("2026-11-04T21:30:00Z"), [6, 18], 60),
+      latestBase(Date.parse("2026-11-05T09:30:00Z"), [18], 60),
     ).toMatchObject({ date: "20261104", time: "1800" });
   });
 });

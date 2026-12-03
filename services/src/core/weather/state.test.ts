@@ -135,15 +135,15 @@ describe("지금 기온 합치기", () => {
 });
 
 describe("중기예보 합치기", () => {
-  it("18:00 발표에 없는 4일째는 06:00 발표 값을 이어 씀", () => {
-    const am06 = "2026-11-04T21:00:00Z";
+  it("새 18:00 발표에 없는 날짜는 직전 발표 값을 이어 씀", () => {
+    const prev18 = "2026-11-04T09:00:00Z";
     const pm18 = "2026-11-05T09:00:00Z";
     const merged = mergeMid(
       {
         land: {
           "11D20000": {
-            "2026-11-09": { issuedAt: am06, am: { pop: 20, wf: "맑음" } },
-            "2026-11-10": { issuedAt: am06, am: { pop: 10, wf: "맑음" } },
+            "2026-11-09": { issuedAt: prev18, am: { pop: 20, wf: "맑음" } },
+            "2026-11-10": { issuedAt: prev18, am: { pop: 10, wf: "맑음" } },
           },
         },
         ta: {},
@@ -161,7 +161,7 @@ describe("중기예보 합치기", () => {
       "2026-11-05",
     );
     expect(merged.land["11D20000"]).toEqual({
-      "2026-11-09": { issuedAt: am06, am: { pop: 20, wf: "맑음" } },
+      "2026-11-09": { issuedAt: prev18, am: { pop: 20, wf: "맑음" } },
       "2026-11-10": { issuedAt: pm18, am: { pop: 30, wf: "흐림" } },
     });
     expect(latestIssue(merged.land["11D20000"])).toBe(Date.parse(pm18));

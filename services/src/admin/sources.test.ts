@@ -237,15 +237,15 @@ describe("출처 목록 대조 (리뷰 지적)", () => {
     }
   });
 
-  it("날씨는 실황 매시·단기 하루 8회·중기 하루 2회 발표 때 부른다", () => {
+  it("날씨는 실황 매시·단기 하루 8회·중기 하루 1회(18시) 발표 때 부른다", () => {
     const weather = SOURCE_CATALOG.find((s) => s.id === "collect-weather")!;
     expect(
       weather.calls.map((c) => [c.operation, c.issued?.hoursKst.length]),
     ).toEqual([
       ["getUltraSrtNcst", 24],
       ["getVilageFcst", 8],
-      ["getMidLandFcst", 2],
-      ["getMidTa", 2],
+      ["getMidLandFcst", 1],
+      ["getMidTa", 1],
     ]);
     expect(weather.extraRetryMax).not.toBeNull();
     expect(weather.budgetMs).not.toBeNull();
