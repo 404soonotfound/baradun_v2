@@ -173,13 +173,17 @@ export function parseWf(
   }
   const [head, tail, ...rest] = words;
   if (rest.length > 0 || head === undefined) return null;
-  const sky = WF_SKY[head];
+  // Object.hasOwn: "toString"처럼 물려받은 이름을 표 값으로 읽지 않음
+  const sky = Object.hasOwn(WF_SKY, head) ? WF_SKY[head] : undefined;
   if (sky === undefined) return null;
   if (tail === undefined) {
     // '구름많고'·'흐리고'는 뒤에 강수가 붙어야 함
     return head.endsWith("고") ? null : { sky, precip: "none" };
   }
-  const precip = head.endsWith("고") ? WF_PRECIP[tail] : undefined;
+  const precip =
+    head.endsWith("고") && Object.hasOwn(WF_PRECIP, tail)
+      ? WF_PRECIP[tail]
+      : undefined;
   return precip === undefined ? null : { sky, precip };
 }
 
