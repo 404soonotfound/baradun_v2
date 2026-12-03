@@ -6,13 +6,13 @@
     "midLand": "중기예보 육상 구역(getMidLandFcst regId). 기온 지점이 속한 구역, 해변 시도와 대조",
     "zoneTable": "tools/beaches/mid-zones.json",
     "verified": {
-      "checkedAt": "2026-11-13T02:48:28Z",
-      "shortBase": "202611131100",
-      "midTmFc": "202611130600",
-      "grids": 154,
+      "checkedAt": "2026-12-03T04:02:59Z",
+      "shortBase": "202612031100",
+      "midTmFc": "202612021800",
+      "grids": 157,
       "midLand": 8,
-      "midTa": 34,
-      "codes": "39b938357ab4589589aa236a48adc8a0dff4ca55a38bb265ee59a40137b1202c"
+      "midTa": 35,
+      "codes": "12919c13fd2783fce3e1185b01c4dcb48290d2268cca9f61869c53bd05ffd003"
     }
   },
   "beaches": {
@@ -1351,6 +1351,21 @@
         "rule": "sigungu"
       }
     },
+    "b0091": {
+      "grid": {
+        "nx": 94,
+        "ny": 131
+      },
+      "midLand": {
+        "regId": "11D20000",
+        "name": "강원영동"
+      },
+      "midTa": {
+        "regId": "11D20501",
+        "name": "강릉",
+        "rule": "sigungu"
+      }
+    },
     "b0094": {
       "grid": {
         "nx": 97,
@@ -1409,6 +1424,21 @@
         "regId": "11H20201",
         "name": "부산",
         "rule": "metro"
+      }
+    },
+    "b0099": {
+      "grid": {
+        "nx": 51,
+        "ny": 127
+      },
+      "midLand": {
+        "regId": "11B00000",
+        "name": "서울.인천.경기"
+      },
+      "midTa": {
+        "regId": "11B20101",
+        "name": "강화",
+        "rule": "sigungu"
       }
     },
     "b0107": {
@@ -1490,6 +1520,36 @@
       "grid": {
         "nx": 48,
         "ny": 120
+      },
+      "midLand": {
+        "regId": "11B00000",
+        "name": "서울.인천.경기"
+      },
+      "midTa": {
+        "regId": "11B20201",
+        "name": "인천",
+        "rule": "metro"
+      }
+    },
+    "b0115": {
+      "grid": {
+        "nx": 50,
+        "ny": 124
+      },
+      "midLand": {
+        "regId": "11B00000",
+        "name": "서울.인천.경기"
+      },
+      "midTa": {
+        "regId": "11B20201",
+        "name": "인천",
+        "rule": "metro"
+      }
+    },
+    "b0116": {
+      "grid": {
+        "nx": 50,
+        "ny": 123
       },
       "midLand": {
         "regId": "11B00000",
@@ -1651,10 +1711,40 @@
         "rule": "sigungu"
       }
     },
+    "b0128": {
+      "grid": {
+        "nx": 48,
+        "ny": 105
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
     "b0129": {
       "grid": {
         "nx": 46,
         "ny": 112
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0130": {
+      "grid": {
+        "nx": 46,
+        "ny": 111
       },
       "midLand": {
         "regId": "11C20000",
@@ -1700,6 +1790,36 @@
       "grid": {
         "nx": 48,
         "ny": 113
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0134": {
+      "grid": {
+        "nx": 48,
+        "ny": 107
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0135": {
+      "grid": {
+        "nx": 49,
+        "ny": 104
       },
       "midLand": {
         "regId": "11C20000",
@@ -1771,10 +1891,55 @@
         "rule": "sigungu"
       }
     },
+    "b0140": {
+      "grid": {
+        "nx": 49,
+        "ny": 104
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0141": {
+      "grid": {
+        "nx": 46,
+        "ny": 110
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
     "b0142": {
       "grid": {
         "nx": 49,
         "ny": 104
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0143": {
+      "grid": {
+        "nx": 48,
+        "ny": 105
       },
       "midLand": {
         "regId": "11C20000",
@@ -1820,6 +1985,21 @@
       "grid": {
         "nx": 46,
         "ny": 111
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0147": {
+      "grid": {
+        "nx": 49,
+        "ny": 105
       },
       "midLand": {
         "regId": "11C20000",
@@ -1910,6 +2090,21 @@
       "grid": {
         "nx": 48,
         "ny": 107
+      },
+      "midLand": {
+        "regId": "11C20000",
+        "name": "충청남도"
+      },
+      "midTa": {
+        "regId": "11C20102",
+        "name": "태안",
+        "rule": "sigungu"
+      }
+    },
+    "b0154": {
+      "grid": {
+        "nx": 46,
+        "ny": 108
       },
       "midLand": {
         "regId": "11C20000",

@@ -11,7 +11,7 @@ import { METRICS, assignMetric, loadAssignContext, parseCsv, readCsv as readInpu
 import { stationSourceOk, zoneProofVerified as verifyZoneProof } from "./zone-proof.mjs";
 import { COVERAGE_DIR, REGIONS, applyCoordOverrides, regionArg, regionSlug, verifyPinnedSources } from "./regions.mjs";
 import { SLIM_COLS, slimMatrix } from "./slim-matrix.mjs";
-import { checkDraft } from "./check.mjs";
+import { blockingExclusions, checkDraft, isNotDesignated } from "./check.mjs";
 import { diffMatrix } from "./live-matrix.mjs";
 import { assertSameName, idKey, preserveManual, preserveManualAliases, reserveSlug, validateFinalIdentity, validateIdentity } from "./identity.mjs";
 import { validateBeaches } from "../../packages/contracts/scripts/validate-beaches.mjs";
@@ -402,7 +402,9 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
       throw new Error(`판정 입력 좌표와 생성 좌표 다름 → spatial-judge 다시 실행: ${key} (근거 ${proofCoords.lat}, ${proofCoords.lon} / 지금 ${src.lat}, ${src.lon})`);
     const id = (ids.ids[idKey(src)] ??= `b${String(nextSeq++).padStart(4, "0")}`);
     const koBase = n.ko ?? src.sta_nm;
-    const nameKo = koBase.endsWith("비치") ? koBase : `${koBase}해수욕장`;
+    // 2026 지정 목록 밖 해변은 '해수욕장'을 붙이지 않고 '○○해변'(BRD-73, 2026-12-03 사용자 결정)
+    const notDesignated = isNotDesignated(evidence);
+    const nameKo = koBase.endsWith("비치") ? koBase : `${koBase}${notDesignated ? "해변" : "해수욕장"}`;
     assertSameName(id, nameKo, existingById.get(id));
     const nameEn = `${n.rom} Beach`;
     if (!SIGUNGU_EN[src.gugun_nm]) throw new Error(`시군 로마자 누락: ${src.gugun_nm}`);
@@ -416,7 +418,8 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
     reserveSlug(slugOwner, slug, id);
     const ruleText = dups.length ? `이름 겹침(${dupText}) → 시군 로마자 접두(결정 기록 11장 10/21 ②)` : "겹침 없음 → 로마자 그대로(결정 기록 11장 10/21 ②③)";
     const slugRule = pinned && pinned !== ruleSlug ? `공개 slug 고정(규칙 결과 ${ruleSlug}와 다르지만 바꾸지 않음, 결정 기록 9장) · ${ruleText}` : ruleText;
-    const aliases = [...new Set([src.sta_nm, koBase, ...(n.alias ?? [])])].filter((a) => a !== nameKo);
+    // 지정 목록 밖 해변은 예전에 부르던 '○○해수욕장'도 검색 별칭으로 둠
+    const aliases = [...new Set([src.sta_nm, koBase, ...(notDesignated && !koBase.endsWith("비치") ? [`${koBase}해수욕장`] : []), ...(n.alias ?? [])])].filter((a) => a !== nameKo);
 
     // 관측소: station-assign.mjs 규칙(결정 4-A). 20km 안 미검증 관측소가 배정·부재 확정을 막으면 UNDETERMINED
     const seaVerified = zoneProofVerified(evidence, "sea", src.gugun_nm);
@@ -451,11 +454,12 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
     const stationZoneBasis = usedStations.map((sid) => `${sid} 구역: ${stationZone.get(sid).basis}`).join(" / ");
     const stationMappingStatus = undetermined.length ? "UNVERIFIED" : "VERIFIED";
 
-    // 판정 입력(beach-zone-evidence.json)의 자동 제외·부재 근거와 같은 결과인지 확인
-    const notDesignated = (evidence.release_exclusion?.items ?? []).some((i) => i.type === "NOT_DESIGNATED_2026"); // 7차: 지정 목록 밖
-    const excluded = !landVerified || undetermined.length > 0 || notDesignated;
-    if (excluded !== Boolean(evidence.release_exclusion?.items?.length))
-      throw new Error(`자동 제외 판정 불일치: ${key} (생성 ${excluded}, 입력 ${Boolean(evidence.release_exclusion)})`);
+    // 판정 입력(beach-zone-evidence.json)의 자동 제외·부재 근거와 같은 결과인지 확인. 지정 목록 밖 사유는 공개를 막지 않음(위 notDesignated)
+    const excluded = !landVerified || undetermined.length > 0;
+    const blocking = blockingExclusions(evidence);
+    if (excluded !== blocking.length > 0) {
+      throw new Error(`자동 제외 판정 불일치: ${key} (생성 ${excluded}, 입력 ${blocking.map((i) => i.type).join("·") || "없음"})`);
+    }
     if (absent.join() !== Object.keys(METRICS).filter((m) => evidence.station_absence?.[m]?.status === "VERIFIED").join())
       throw new Error(`관측 부재 판정 불일치: ${key}`);
 
@@ -499,14 +503,14 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
     };
 
     // 출시 자동 제외(결정 4-A): 레코드 만들지 않고 매트릭스에 사유 기록
+    // 제외 사유에는 공개를 막는 사유만 둠. 지정 목록 밖 여부는 제외 사유가 아니라 장소 종류라 따로 적음(BRD-73)
     if (excluded) {
-      const items = evidence.release_exclusion.items;
-      excludedBeaches.push({ id, key, sourceName: src.sta_nm, items });
+      excludedBeaches.push({ id, key, sourceName: src.sta_nm, items: blocking, notDesignated });
       matrix.push({
         ...matrixBase,
         stage: "자동 제외",
         ...stationCols,
-        exclusion: `자동 제외(결정 4-A): ${items.map((i) => `[${i.type}] ${i.reason}`).join(" / ")}`,
+        exclusion: `자동 제외(결정 4-A): ${blocking.map((i) => `[${i.type}] ${i.reason}`).join(" / ")}${notDesignated ? " · 2026 지정 목록 밖" : ""}`,
         review: "아니오",
         review_reason: "",
       });
@@ -529,7 +533,8 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
     const record = {
       id,
       slug,
-      kind: "beach", // 해수부 지정 해수욕장(2026 현황 연결, 결정 기록 11장 10/21 ⑧)
+      // beach: 해수부 지정 해수욕장(2026 현황 연결, 결정 기록 11장 10/21 ⑧) / undesignated_beach: 지정 목록 밖 해변(BRD-73)
+      kind: notDesignated ? "undesignated_beach" : "beach",
       name: { ko: nameKo, en: nameEn },
       region: {
         sido: { ko: REGIONS[src.sido_nm].ko, en: REGIONS[src.sido_nm].en },
@@ -561,7 +566,7 @@ export function buildBeaches({ coverageDir = COVERAGE_DIR, existingDataDir = joi
         aliases,
         coast: coastOf(seaZone),
         coordsSource: `${src.coords_source ? `${src.coords_source} (tools/beaches/coord-overrides.json)` : "해양수산부 해수욕장정보 OceansBeachInfoService1/getOceansBeachInfo1 (2026-10-16 수집, tools/coverage/out/beaches.csv)"}, 소수 6자리 반올림`,
-        nameKoStatus: n.place || n.ko ? "사람 검토 필요" : "수집본 이름 + 해수욕장",
+        nameKoStatus: n.place || n.ko ? "사람 검토 필요" : notDesignated ? "수집본 이름 + 해변(지정 목록 밖)" : "수집본 이름 + 해수욕장",
         nameEnStatus: "규칙 확정('<로마자> Beach', 결정 기록 11장 10/21 ③)",
         slugStatus: n.review ? "사람 검토 필요" : "규칙 확정",
         slugRule,

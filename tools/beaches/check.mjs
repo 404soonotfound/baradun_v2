@@ -12,6 +12,13 @@ import { EXCLUDED_ALWAYS, LIMIT_KM, haversineKm, readCsv as readInputCsv } from 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
+
+// 2026 지정 목록 밖(NOT_DESIGNATED_2026)은 공개를 막는 사유가 아니라 장소 종류 표시(BRD-73).
+// 이 사유만 있는 해변은 '해변(지정 해수욕장 아님)'으로 공개하고, 다른 사유가 함께 있으면 그 사유로 자동 제외함
+const NOT_DESIGNATED = "NOT_DESIGNATED_2026";
+export const isNotDesignated = (evidence) => (evidence?.release_exclusion?.items ?? []).some((i) => i.type === NOT_DESIGNATED);
+export const blockingExclusions = (evidence) => (evidence?.release_exclusion?.items ?? []).filter((i) => i.type !== NOT_DESIGNATED);
+
 export function checkDraft({ draft, coverageDir = COVERAGE_DIR, regions = regionArg(), quiet = false }) {
   const TARGET_REGIONS = regions;
   const COVERAGE_DIR = coverageDir;
@@ -206,12 +213,21 @@ export function checkDraft({ draft, coverageDir = COVERAGE_DIR, regions = region
     const excludedIds = new Set((draft._meta.releaseExcluded ?? []).map((x) => x.id));
     for (const x of draft._meta.releaseExcluded ?? []) {
       const e = evidence.find((r) => r.key === x.key);
-      if (!e?.release_exclusion?.items?.length || !x.items?.every((i) => i.type && i.reason)) errors.push(`${x.id}: 자동 제외 사유 근거 없음`);
+      if (!blockingExclusions(e).length || !x.items?.every((i) => i.type && i.reason)) {
+        errors.push(`${x.id}: 자동 제외 사유 근거 없음`);
+      }
       if (beaches.some((b) => b.id === x.id)) errors.push(`${x.id}: 자동 제외 해변이 레코드에 남음`);
     }
-    for (const b of beaches)
-      if (evidence.find((r) => r.key === `${b.region.sigungu.ko}|${b._draft.sourceName}`)?.release_exclusion && !excludedIds.has(b.id))
+    for (const b of beaches) {
+      const e = evidence.find((r) => r.key === `${b.region.sigungu.ko}|${b._draft.sourceName}`);
+      if (blockingExclusions(e).length && !excludedIds.has(b.id)) {
         errors.push(`${b.id}: 자동 제외 대상인데 레코드 생성`);
+      }
+      const kind = isNotDesignated(e) ? "undesignated_beach" : "beach";
+      if (b.kind !== kind) {
+        errors.push(`${b.id}: 장소 종류가 지정 목록 연결 결과와 다름(${b.kind}, 근거 ${kind})`);
+      }
+    }
     report("독립 검증 입력·구역 미검증 표시·자동 제외", errors);
   }
 
