@@ -540,6 +540,20 @@ test.describe("키보드", () => {
       const hidden: string[] = [];
       for (let index = 0; index < 150; index += 1) {
         await page.keyboard.press("Tab");
+        // 포커스 이동으로 생긴 스크롤에 따라 나타나거나 사라지는 스크롤 제목 바(#321)의 알림(다음 프레임)과
+        // 움직임(200ms)이 끝난 뒤의 모습을 봄. 잠깐 겹치는 순간이 아니라 머무는 모습이 가리는지가 기준(WCAG 2.4.11).
+        // 끝없이 도는 애니메이션(스켈레톤·파도)은 끝나지 않아 CSS transition만 기다림
+        await page.evaluate(async () => {
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          await Promise.all(
+            document
+              .getAnimations()
+              .filter((animation) => animation instanceof CSSTransition)
+              .map((animation) => animation.finished.catch(() => undefined)),
+          );
+        });
         const info = await page.evaluate(() => {
           const element = document.activeElement as HTMLElement | null;
           if (!element || element === document.body) return null;
