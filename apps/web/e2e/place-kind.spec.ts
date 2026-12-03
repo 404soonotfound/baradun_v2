@@ -55,6 +55,12 @@ test.describe("지정 해수욕장이 아닌 해변", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "염전해변" }),
     ).toBeVisible();
+    // 제목은 정적 HTML이라 먼저 보임. 방문 기록은 하이드레이션 뒤 effect가 저장하므로 저장을 기다린 뒤 이동함
+    await expect
+      .poll(() =>
+        page.evaluate(() => localStorage.getItem("baradun:recent-visits")),
+      )
+      .toContain("b0091");
     await page.goto("/");
     const card = page
       .getByRole("region", { name: "최근 본 해변" })
