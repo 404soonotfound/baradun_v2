@@ -101,6 +101,7 @@ export function listBeachSummaries(locale: Locale): BeachSummary[] {
       id: beach.id,
       slug: beach.slug,
       name: beach.name[locale],
+      kind: beach.kind,
       sido: { key: beach.region.sido.ko, label: beach.region.sido[locale] },
       sigungu: {
         key: beach.region.sigungu.ko,

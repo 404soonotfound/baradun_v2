@@ -32,6 +32,7 @@ function beach(
     id,
     slug: id,
     name,
+    kind: "beach",
     sido: { key: sido, label: sido },
     sigungu: { key: "시", label: "시" },
     region: `${sido} 시`,

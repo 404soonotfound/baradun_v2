@@ -13,6 +13,7 @@ import { ALT_MAX_KM } from "@/lib/alternatives";
 import type { BeachSummary } from "@/lib/beach-summary";
 import { localizedPath, type Locale } from "@/lib/i18n";
 import { formatKm, joinMeta } from "@/lib/meta-join";
+import { isUndesignated } from "@/lib/place-kind";
 import { kstStamp } from "@/lib/snapshot/clock";
 import { useMetaText } from "@/lib/snapshot/use-meta-text";
 import { useTimeText } from "@/lib/snapshot/use-time-text";
@@ -109,6 +110,10 @@ export function AltBeaches({
                     <span className="text-caption text-text-muted">
                       {joinMeta([
                         km && t("detail.alt.distance", { km }),
+                        // 지정 해수욕장이 아닌 해변도 대안에 들 수 있어 목록과 같은 안내를 붙임(BRD-73)
+                        isUndesignated(beach.kind)
+                          ? t("place.undesignatedShort")
+                          : null,
                         wave.kind === "value"
                           ? measuredAgoText(wave.observedAt, nowMs)
                           : null,

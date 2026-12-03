@@ -15,6 +15,7 @@ function beach(
     id,
     slug: id,
     name: id,
+    kind: "beach",
     sido: { key: "강원", label: "강원" },
     sigungu: { key: sigungu, label: sigungu },
     region: `강원 ${sigungu}`,
