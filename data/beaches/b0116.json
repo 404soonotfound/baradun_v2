@@ -1,0 +1,55 @@
+{
+  "id": "b0116",
+  "slug": "silmi",
+  "kind": "undesignated_beach",
+  "name": {
+    "ko": "실미해변",
+    "en": "Silmi Beach"
+  },
+  "region": {
+    "sido": {
+      "ko": "인천",
+      "en": "Incheon"
+    },
+    "sigungu": {
+      "ko": "중구",
+      "en": "Jung-gu"
+    }
+  },
+  "coast": "west",
+  "coords": {
+    "lat": 37.403397,
+    "lng": 126.40299
+  },
+  "activities": [
+    "swimming"
+  ],
+  "hidden": false,
+  "warningZones": {
+    "sea": "S1251200",
+    "land": "L1110110"
+  },
+  "stations": {
+    "waveHeight": {
+      "id": "22496",
+      "name": {
+        "ko": "장봉도 파고부이",
+        "en": "Jangbongdo wave buoy"
+      },
+      "distanceKm": 10.6
+    },
+    "wavePeriod": null,
+    "waveDirection": null,
+    "waterTemp": {
+      "id": "22496",
+      "name": {
+        "ko": "장봉도 파고부이",
+        "en": "Jangbongdo wave buoy"
+      },
+      "distanceKm": 10.6
+    },
+    "wind": null
+  },
+  "photo": null,
+  "cctv": null
+}
