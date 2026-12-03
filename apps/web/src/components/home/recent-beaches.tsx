@@ -18,7 +18,7 @@ import { useSnapshot } from "@/lib/snapshot/use-snapshot";
 import { deriveBeachView } from "@/lib/snapshot/view";
 import { kstStamp } from "@/lib/snapshot/clock";
 import { joinMeta } from "@/lib/meta-join";
-import { usePlaceRegion } from "@/lib/place-kind";
+import { isUndesignated } from "@/lib/place-kind";
 import { useRecentVisits, viewedTime } from "@/lib/recent-visits";
 import { useDesktop } from "@/lib/use-desktop";
 import { activityNameKey } from "@/lib/activity";
@@ -85,7 +85,6 @@ export function RecentBeaches({
   const snapshot = useSnapshot(); // Vue: mapState
   const { confirmedUntilText } = useBadgeText();
   const { zonesText } = useMetaText();
-  const placeRegion = usePlaceRegion();
   const toast = useToast();
 
   // [2] 배열 구조 분해: 첫 칸과 나머지. noUncheckedIndexedAccess라 first는 undefined일 수 있음
@@ -121,12 +120,17 @@ export function RecentBeaches({
     view.kind === "ready" && !view.stale && snapshot.live
       ? t("checkedNow")
       : null;
-  const caption =
+  const baseCaption =
     view.kind === "ready" && view.stale
       ? confirmedUntilText(view.confirmedAt, snapshot.nowMs)
       : viewedText
         ? joinMeta([viewedText, checkedNow])
-        : placeRegion(first.region, first.kind);
+        : first.region;
+  // 지정 해수욕장이 아닌 해변은 본 시각·상태와 상관없이 끝에 안내를 붙임(BRD-73)
+  const caption = joinMeta([
+    baseCaption,
+    isUndesignated(first.kind) ? tRoot("place.undesignatedShort") : null,
+  ]);
   // 제목 '양양 인구해변 · 수영': 그때 고른 활동을 기록했을 때만
   const title = visit?.activity
     ? t("titleWithActivity", {

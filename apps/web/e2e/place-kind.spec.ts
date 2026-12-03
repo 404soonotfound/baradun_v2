@@ -48,6 +48,22 @@ test.describe("지정 해수욕장이 아닌 해변", () => {
     await expect(row).toContainText(SHORT);
   });
 
+  test("홈 최근 본 해변: 상세를 본 뒤(본 시각 기록됨) 돌아와도 안내가 붙는다", async ({
+    page,
+  }) => {
+    await page.goto("/spots/yeomjeon/");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "염전해변" }),
+    ).toBeVisible();
+    await page.goto("/");
+    const card = page
+      .getByRole("region", { name: "최근 본 해변" })
+      .getByRole("link", { name: /염전해변/ })
+      .first();
+    await expect(card).toContainText(/봤어요/);
+    await expect(card).toContainText(SHORT);
+  });
+
   test("영어 상세: 같은 안내를 영어로 보여 준다", async ({ page }) => {
     await page.goto("/en/spots/yeomjeon/");
     await expect(
