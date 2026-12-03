@@ -16,6 +16,7 @@ import { toggleFavorite, useFavorites } from "@/lib/favorites";
 import { localizedPath, type Locale } from "@/lib/i18n";
 import { joinMeta } from "@/lib/meta-join";
 import { useRowText } from "@/lib/snapshot/use-row-text";
+import { usePlaceRegion } from "@/lib/place-kind";
 
 // 지도 카드 (BRD-30 · GH-529 탐색 시안 C: 노션 2장 EXP-M '2026-11-16 지도 카드', 결정 기록 29장 D29-2, 시안 S_EXPPC·S_EXPPCN)
 // 사진(없으면 해변 그림) → 해변명 + 상태 칩 → '지역 · 구역 · 기관 시각' → 현장 우선 문구 → 상세 보기
@@ -37,6 +38,7 @@ export function MapCard({
 }) {
   const t = useTranslations();
   const { rowBasis, listNote } = useRowText();
+  const placeRegion = usePlaceRegion();
   const favorite = useFavorites().includes(item.id);
   // 사진과 링크 밖 출처 줄이 같은 '받지 못한 사진' 상태를 봄(사진을 못 받으면 출처 줄도 없음)
   const photo = useShownPhoto(item.photo);
@@ -53,7 +55,7 @@ export function MapCard({
           listNote(view, nowMs, { values: false }),
         ])
       : null;
-  const place = joinMeta([item.region, basis]);
+  const place = joinMeta([placeRegion(item.region, item.kind), basis]);
 
   return (
     <div

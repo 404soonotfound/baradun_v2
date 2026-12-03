@@ -24,6 +24,7 @@ function beach(id: string, sido: string, sigungu: string): BeachSummary {
     id,
     slug: id,
     name: id,
+    kind: "beach",
     sido: { key: sido, label: sido },
     sigungu: { key: sigungu, label: sigungu },
     region: `${sido} ${sigungu}`,

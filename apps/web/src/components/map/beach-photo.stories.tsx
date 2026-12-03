@@ -41,6 +41,7 @@ const SACHEONJIN: ExploreItem = {
   id: "b0004",
   slug: "sacheonjin",
   name: "사천진해수욕장",
+  kind: "beach",
   sido: { key: "강원", label: "강원" },
   sigungu: { key: "강릉시", label: "강릉시" },
   region: "강원 강릉시",

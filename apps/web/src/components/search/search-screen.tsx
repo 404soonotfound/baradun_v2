@@ -74,6 +74,7 @@ import { clearCheckedAt, staleCheckedAt } from "@/lib/status-count";
 import { useSheet } from "@/lib/use-sheet";
 import { beachZonesText, zoneNameText } from "@/lib/zone-name";
 import { ZONE_NAMES_KO } from "@/lib/zone-names-ko";
+import { usePlaceRegion } from "@/lib/place-kind";
 
 // 검색 v5 (BRD-31 · GH-531 · 결정 기록 29장 D29-5·D29-6·D29-7, 노션 2장 SRCH, 시안 S_SRC0P2·S_SRCQ·S_SRCR·S_SRCN)
 // 즐겨찾기·설정과 같은 1036px 본문. 머리: 제목 '검색' + 오른쪽 '찾는 범위' → 본문 폭 검색 칸(뒤로 버튼 없음)
@@ -110,6 +111,7 @@ export function SearchScreen({
   const { confirmedUntilText } = useBadgeText();
   const { agencyText } = useMetaText();
   const { listMeta, listNote, activitiesText, zoneLine } = useRowText();
+  const placeRegion = usePlaceRegion();
   const regionSheet = useSheet("region");
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -338,7 +340,7 @@ export function SearchScreen({
         region: item.region,
         meta:
           joinMeta([
-            item.region,
+            placeRegion(item.region, item.kind),
             item.distanceKm === null ? null : `${formatKm(item.distanceKm)}km`,
           ]) ?? item.region,
         view: item.view,
@@ -684,7 +686,7 @@ export function SearchScreen({
                         match={null}
                         view={view}
                         meta={listMeta(
-                          item.region,
+                          placeRegion(item.region, item.kind),
                           item.distanceKm,
                           view,
                           nowMs,
@@ -867,7 +869,7 @@ export function SearchScreen({
                     match={matchById.get(item.id) ?? null}
                     view={item.view}
                     meta={listMeta(
-                      item.region,
+                      placeRegion(item.region, item.kind),
                       item.distanceKm,
                       item.view,
                       nowMs,

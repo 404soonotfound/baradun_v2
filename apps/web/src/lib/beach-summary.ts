@@ -11,6 +11,8 @@ export type BeachSummary = {
   id: string;
   slug: string;
   name: string;
+  // 장소 종류. 지정 해수욕장이 아닌 해변(undesignated_beach)은 지역 줄에 '지정 해수욕장 아님'을 붙임(BRD-73)
+  kind: Beach["kind"];
   sido: RegionPart; // 시·도
   sigungu: RegionPart; // 시·군. 고성군·중구처럼 다른 시·도에도 같은 이름이 있어 시·도와 함께 씀
   region: string; // 화면 표시용 "강원 강릉시"

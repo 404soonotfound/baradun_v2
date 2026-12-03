@@ -22,6 +22,7 @@ import { ShareButton } from "@/components/detail/share-button";
 import { DetailSheet } from "@/components/detail/detail-sheet";
 import { VerdictCard } from "@/components/detail/verdict-card";
 import { WeatherCard } from "@/components/detail/weather-card";
+import { PlaceKindNote } from "@/components/place-kind-note";
 import { SampleNote } from "@/components/sample-note";
 import { SituationBanner } from "@/components/situation-banner";
 import { WarningSheet } from "@/components/warning-sheet";
@@ -279,6 +280,8 @@ export function DetailScreen({
       >
         {/* 오른쪽 열(PC) · 위쪽(모바일) */}
         <div className="flex flex-col gap-3.5 lg:col-start-2 lg:row-start-1">
+          {/* 지정 해수욕장이 아닌 해변 안내(BRD-73). 판단 카드 바로 위, 지정 해수욕장은 없음 */}
+          <PlaceKindNote kind={beach.kind} />
           {/* 판단 묶음: 칸 사이 구분선, 바탕·그림자는 묶음이 그림(시안 D안) */}
           <div className="flex flex-col divide-y divide-border-default overflow-hidden rounded-card bg-bg-surface shadow-card lg:shadow-raised">
             {/* 사진 커버 + 판단 카드는 한 칸(사이 구분선 없음, D29-1). 사진이 없으면 판단 카드만 */}

@@ -82,6 +82,7 @@ import {
 } from "@/lib/status-count";
 import { useOnline } from "@/lib/use-online";
 import { useSheet } from "@/lib/use-sheet";
+import { usePlaceRegion } from "@/lib/place-kind";
 
 // 탐색 목록 (BRD-29 · 노션 2장 EXP-L·D-EXP, Figma S_M02_01~07)
 // 위에서 아래(GH-529 시안 C · D29-6): 제목 + 지역 버튼 → 검색 입구(모바일) → 요약 한 줄 + 새로고침 → 상황 배너(하나) → 보기 전환 → 목록
@@ -115,6 +116,7 @@ export function ExploreScreen({
   const view = useExploreView();
   const { badgeText } = useBadgeText();
   const { listMeta, listNote, activitiesText } = useRowText();
+  const placeRegion = usePlaceRegion();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const regionSheet = useSheet("region");
   const {
@@ -307,7 +309,12 @@ export function ExploreScreen({
           href={localizedPath(locale, `/spots/${item.slug}/`)}
           name={item.name}
           badge={view.badge}
-          meta={listMeta(item.region, item.distanceKm, view, nowMs)}
+          meta={listMeta(
+            placeRegion(item.region, item.kind),
+            item.distanceKm,
+            view,
+            nowMs,
+          )}
           activities={activitiesText(item.activities)}
           note={listNote(view, nowMs)}
           changedFrom={changedFromById.get(item.id) ?? null}

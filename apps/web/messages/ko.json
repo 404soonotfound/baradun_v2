@@ -1222,6 +1222,10 @@
     "disclaimer": "바라던 바다는 바다 이용이 안전하다고 보장하지 않아요. 최종 판단은 현장 통제와 안전요원 안내가 우선이에요.",
     "copyright": "© {year} 바라던 바다"
   },
+  "place": {
+    "undesignatedShort": "지정 해수욕장 아님",
+    "undesignatedNotice": "지정 해수욕장이 아니에요 · 안전요원이 없을 수 있어요"
+  },
   "refresh": {
     "button": "새로고침",
     "pull": "당겨서 새로고침",

@@ -21,6 +21,7 @@ import { useMetaText } from "@/lib/snapshot/use-meta-text";
 import { useTimeText } from "@/lib/snapshot/use-time-text";
 import type { BeachView, MetricView, ViewSource } from "@/lib/snapshot/view";
 import { zoneScopeText } from "@/lib/zone-name";
+import { usePlaceRegion } from "@/lib/place-kind";
 
 // 즐겨찾기 표·모바일 덩어리가 함께 쓰는 부품과 줄 데이터 정리 (GH-530)
 
@@ -154,6 +155,7 @@ export function useFavoriteRowMeta(
   nowMs: number,
 ) {
   const t = useTranslations();
+  const placeRegion = usePlaceRegion();
   const locale = useLocale() as Locale;
   const { badgeText, confirmedUntilText } = useBadgeText();
   const { issuedAtText } = useTimeText();
@@ -174,7 +176,11 @@ export function useFavoriteRowMeta(
               date: viewed.date,
               time: viewed.time,
             });
-  const metaLine = joinMeta([beach.region, km && `${km}km`, viewedText]);
+  const metaLine = joinMeta([
+    placeRegion(beach.region, beach.kind),
+    km && `${km}km`,
+    viewedText,
+  ]);
 
   const detail = deriveDetail(beach.id, view, snapshot);
   const extraReasons = view.reasons.slice(1).map(badgeText);

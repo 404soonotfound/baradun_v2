@@ -38,6 +38,7 @@ function beach(
     id,
     slug: id,
     name,
+    kind: "beach",
     sido: { key: "강원", label: "강원" },
     sigungu: { key: "강릉시", label: "강릉시" },
     region: "강원 강릉시",

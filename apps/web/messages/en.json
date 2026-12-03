@@ -1222,6 +1222,10 @@
     "disclaimer": "Baradun Bada does not guarantee that it is safe to use the sea. For your final decision, on-site controls and lifeguard instructions come first.",
     "copyright": "© {year} Baradun Bada"
   },
+  "place": {
+    "undesignatedShort": "Not a designated swimming beach",
+    "undesignatedNotice": "Not a designated swimming beach · Lifeguards may not be on duty"
+  },
   "refresh": {
     "button": "Refresh",
     "pull": "Pull to refresh",

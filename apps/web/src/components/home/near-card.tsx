@@ -31,6 +31,7 @@ import type { BeachView, MetricKey } from "@/lib/snapshot/view";
 import { useBeachWeather, type WeatherView } from "@/lib/snapshot/weather";
 import { waveChart } from "@/lib/wave-chart";
 import { hourCells, kstDay, windCellText, type HourCell } from "@/lib/weather";
+import { usePlaceRegion } from "@/lib/place-kind";
 
 // 홈 해변 카드 (노션 2장 HOME 7 · 3장 NearCard, 11/5 홈 v3 시안 ActR_M_V3SW·SF·SC · P_V3*)
 // 모바일·PC 같은 모양: 배지 + › → 이름 → 거리(또는 지역) · 측정 시각 → 큰 값 2칸 → 회색 그림 칸 → 아래 한 줄
@@ -77,6 +78,7 @@ export function NearCard({
   changedFrom?: string | null;
 }) {
   const t = useTranslations();
+  const placeRegion = usePlaceRegion();
   const { confirmedUntilText } = useBadgeText();
   const { zonesText } = useMetaText();
   const layout = CARD_LAYOUT[activity];
@@ -151,7 +153,10 @@ export function NearCard({
         : null;
 
   const km = distanceKm === null ? null : formatKm(distanceKm);
-  const meta = joinMeta([km ? `${km}km` : beach.region, timeText]);
+  const meta = joinMeta([
+    placeRegion(km ? `${km}km` : beach.region, beach.kind),
+    timeText,
+  ]);
 
   // 아래 한 줄: '바람 5.9m/s' · '파도 방향 남남동쪽에서' · '수온 21.6°C'
   const lineText = (key: MetricKey) => {
