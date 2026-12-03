@@ -227,8 +227,9 @@ function latestBase(nowMs, hours, delayMinutes) {
   throw new Error("발표 시각을 찾지 못함");
 }
 
-// 실패 사유만 돌려줌(정상이면 null). 시간 초과·연결 실패도 사유로 남겨 한 번의 실패가 확인 전체를 멈추지 않게 함
-// 예외 원문은 요청 주소(키)를 담을 수 있어 오류 이름만 남김
+// 응답 결과 코드와 실패 사유(정상이면 why null)를 돌려줌. 시간 초과·연결 실패도 사유로 남겨 한 번의 실패가 확인 전체를 멈추지 않게 함
+// 예외 원문은 요청 주소(키)를 담을 수 있어 오류 이름만 남김. 키 오류는 JSON 대신 XML(OpenAPI_ServiceResponse)로 와서 사유 코드를 따로 읽음
+// 사유 문구는 영문 대문자 코드(예: SERVICE_KEY_IS_NOT_REGISTERED_ERROR)만 남김
 async function call(op, params) {
   const base = op.startsWith("getMid")
     ? "https://apis.data.go.kr/1360000/MidFcstInfoService"
@@ -236,28 +237,61 @@ async function call(op, params) {
   const url = `${base}/${op}?${new URLSearchParams({ ...params, dataType: "JSON", pageNo: "1" })}`;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    const json = await res.json().catch(() => null);
-    const code = json?.response?.header?.resultCode;
+    const text = await res.text().catch(() => "");
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      json = null;
+    }
+    const code =
+      json?.response?.header?.resultCode ??
+      text.match(/<returnReasonCode>(\d{1,3})<\/returnReasonCode>/)?.[1];
+    const reason = (
+      json?.response?.header?.resultMsg ??
+      text.match(/<returnAuthMsg>([^<]*)<\/returnAuthMsg>/)?.[1] ??
+      ""
+    ).match(/^[A-Z0-9_ ]{1,60}$/)?.[0];
     const total = json?.response?.body?.totalCount ?? 0;
-    return res.ok && code === "00" && total > 0
-      ? null
-      : `http ${res.status} code ${code ?? "?"} rows ${total}`;
+    const ok = res.ok && code === "00" && total > 0;
+    return {
+      code,
+      why: ok ? null : `http ${res.status} code ${code ?? "?"}${reason ? ` ${reason}` : ""} rows ${total}`,
+    };
   } catch (error) {
-    return `exception ${error instanceof Error ? error.name : typeof error}`;
+    return { code: undefined, why: `exception ${error instanceof Error ? error.name : typeof error}` };
   }
 }
 
 // 격자·구역·지점마다 한 번씩 호출. 실패 목록을 돌려줌(키·주소는 남기지 않음)
+// 중기예보는 발표가 늦게 올라오는 날이 있어(행 없음 code 03) 그때만 직전 발표(12시간 전)로 한 번 더 확인함
+// 직전 발표에도 없으면 실패로 남김. 기록에는 실제로 확인한 발표 시각을 모두 남김
 async function verify(areas, key) {
   const now = Date.now();
   const short = latestBase(now, [2, 5, 8, 11, 14, 17, 20, 23], 10);
   const mid = latestBase(now, [6, 18], 60);
+  const midPrev = latestBase(now - 12 * 60 * 60 * 1000, [6, 18], 60);
+  const midUsed = new Set();
   const sets = codeSets(areas);
   const failures = [];
+  const callMid = async (op, regId) => {
+    for (const tm of [mid, midPrev]) {
+      const tmFc = `${tm.day}${tm.time}`;
+      const { code, why } = await call(op, { serviceKey: key, numOfRows: "10", regId, tmFc });
+      if (!why) {
+        midUsed.add(tmFc);
+        return null;
+      }
+      if (code !== "03") {
+        return `tmFc ${tmFc} ${why}`;
+      }
+    }
+    return `tmFc ${mid.day}${mid.time}·${midPrev.day}${midPrev.time} 모두 행 없음`;
+  };
   const jobs = [
     ...sets.grids.map((g) => async () => {
       const [nx, ny] = g.split(",");
-      const why = await call("getVilageFcst", {
+      const { why } = await call("getVilageFcst", {
         serviceKey: key,
         numOfRows: "10",
         base_date: short.day,
@@ -268,21 +302,11 @@ async function verify(areas, key) {
       if (why) failures.push(`grid ${g}: ${why}`);
     }),
     ...sets.midLand.map((regId) => async () => {
-      const why = await call("getMidLandFcst", {
-        serviceKey: key,
-        numOfRows: "10",
-        regId,
-        tmFc: `${mid.day}${mid.time}`,
-      });
+      const why = await callMid("getMidLandFcst", regId);
       if (why) failures.push(`midLand ${regId}: ${why}`);
     }),
     ...sets.midTa.map((regId) => async () => {
-      const why = await call("getMidTa", {
-        serviceKey: key,
-        numOfRows: "10",
-        regId,
-        tmFc: `${mid.day}${mid.time}`,
-      });
+      const why = await callMid("getMidTa", regId);
       if (why) failures.push(`midTa ${regId}: ${why}`);
     }),
   ];
@@ -295,7 +319,7 @@ async function verify(areas, key) {
     summary: {
       checkedAt: new Date(now).toISOString().replace(/\.\d{3}Z$/, "Z"),
       shortBase: `${short.day}${short.time}`,
-      midTmFc: `${mid.day}${mid.time}`,
+      midTmFc: [...midUsed].sort().join(","),
       grids: sets.grids.length,
       midLand: sets.midLand.length,
       midTa: sets.midTa.length,
