@@ -231,7 +231,7 @@ const tabButton = (page: Page, label: string) =>
 async function narrowForAxe(page: Page) {
   await page.getByLabel("해변 찾기").fill("강릉");
   await expect(page.getByText(/^\d+건 중 \d+–\d+$/)).not.toHaveText(
-    "222건 중 1–11",
+    "235건 중 1–11",
   );
 }
 
@@ -247,15 +247,15 @@ async function openDetail(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 }
 
-test("목록: 저장소의 222곳을 한 줄 표(11행/쪽)·공식 특보 구역 이름으로 보여 주고 지금 표시 상태는 사유 먼저", async ({
+test("목록: 저장소의 235곳을 한 줄 표(11행/쪽)·공식 특보 구역 이름으로 보여 주고 지금 표시 상태는 사유 먼저", async ({
   page,
 }) => {
   await mockPublished(page);
   await signIn(page, ["viewer"]);
   await openBeaches(page);
 
-  await expect(page.getByText("222건 중 1–11")).toBeVisible();
-  await expect(page.getByText("1 / 21")).toBeVisible();
+  await expect(page.getByText("235건 중 1–11")).toBeVisible();
+  await expect(page.getByText("1 / 22")).toBeVisible();
   await expect(allBeachRows(page)).toHaveCount(11);
   await expect(
     page.getByText(
@@ -274,12 +274,12 @@ test("목록: 저장소의 222곳을 한 줄 표(11행/쪽)·공식 특보 구�
   await expect(page.getByText("출입 통제")).toHaveCount(0);
   expect(await page.locator("main [style]").count()).toBe(0);
 
-  // 탭별 개수 확인(판단불가 220, 이용불가 1, 비노출 0, 가까운 관측 없음 71, 구역 검증 안 됨 0)
-  await expect(tabButton(page, "전체")).toContainText("222");
-  await expect(tabButton(page, "판단불가")).toContainText("220");
+  // 탭별 개수 확인(판단불가 233, 이용불가 1, 비노출 0, 가까운 관측 없음 74, 구역 검증 안 됨 0)
+  await expect(tabButton(page, "전체")).toContainText("235");
+  await expect(tabButton(page, "판단불가")).toContainText("233");
   await expect(tabButton(page, "이용불가")).toContainText("1");
   await expect(tabButton(page, "숨김")).toContainText("0");
-  await expect(tabButton(page, "가까운 관측 없음")).toContainText("71");
+  await expect(tabButton(page, "가까운 관측 없음")).toContainText("74");
   await expect(tabButton(page, "구역 검증 안 됨")).toContainText("0");
 
   // 첫 쪽에 판단불가(관측 지연)·이용불가(풍랑주의보)·미확인 해변이 사유 먼저로 보임
@@ -298,7 +298,7 @@ test("목록: 저장소의 222곳을 한 줄 표(11행/쪽)·공식 특보 구�
   await expect(missing).toContainText("확인 못 함");
   await expect(missing).not.toContainText("특보 없음");
 
-  // PC(1280×800): 222곳 목록에서도 한 화면 안팎 높이·가로 넘침 없음
+  // PC(1280×800): 235곳 목록에서도 한 화면 안팎 높이·가로 넘침 없음
   if (!isMobile(page)) {
     const metrics = await page.evaluate(() => ({
       scrollHeight: document.documentElement.scrollHeight,
@@ -324,7 +324,7 @@ test("목록: 탭·별칭 찾기·지역(지리순)·특보 구역·페이징·�
   // 탭 거르기: '가까운 관측 없음'은 표시 필터일 뿐 앱 표시를 바꾸지 않음
   await tabButton(page, "가까운 관측 없음").click();
   await expect(page).toHaveURL(/\btab=no_station\b/);
-  await expect(page.getByText("71건 중 1–11")).toBeVisible();
+  await expect(page.getByText("74건 중 1–11")).toBeVisible();
   await expect(allBeachRows(page).first()).toContainText("가까운 관측 없음");
   await expect(allBeachRows(page).first()).toContainText("확인 못 함");
 
@@ -334,17 +334,17 @@ test("목록: 탭·별칭 찾기·지역(지리순)·특보 구역·페이징·�
   await expect(beachRow(page, "경포해수욕장")).toBeVisible();
 
   await tabButton(page, "전체").click();
-  await expect(page.getByText("222건 중 1–11")).toBeVisible();
+  await expect(page.getByText("235건 중 1–11")).toBeVisible();
 
   // 페이징 + 새로 고침·뒤로 가기 쿼리 유지
   await page.getByRole("button", { name: "다음 해변 목록 페이지" }).click();
   await expect(page).toHaveURL(/\bpage=2\b/);
-  await expect(page.getByText("222건 중 12–22")).toBeVisible();
+  await expect(page.getByText("235건 중 12–22")).toBeVisible();
   await page.reload();
   await expect(page).toHaveURL(/\bpage=2\b/);
-  await expect(page.getByText("222건 중 12–22")).toBeVisible();
+  await expect(page.getByText("235건 중 12–22")).toBeVisible();
   await page.goBack();
-  await expect(page.getByText("222건 중 1–11")).toBeVisible();
+  await expect(page.getByText("235건 중 1–11")).toBeVisible();
 
   // 지역 필터(지리 순서) + 특보 구역 필터 + 새로 고침 유지
   await page.getByRole("button", { name: "지역", exact: true }).click();
@@ -366,7 +366,7 @@ test("목록: 탭·별칭 찾기·지역(지리순)·특보 구역·페이징·�
     .getByRole("button", { name: "강원", exact: true })
     .press("Enter");
   await expect(page).toHaveURL(/\bsido=%EA%B0%95%EC%9B%90\b/);
-  await expect(page.getByText("91건 중 1–11")).toBeVisible();
+  await expect(page.getByText("92건 중 1–11")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "지역: 강원", exact: true }),
   ).toBeFocused();
@@ -421,7 +421,7 @@ test("목록: 탭·별칭 찾기·지역(지리순)·특보 구역·페이징·�
     ),
   ).toBeVisible();
   await page.getByRole("button", { name: "조건 지우기" }).click();
-  await expect(page.getByText("222건 중 1–11")).toBeVisible();
+  await expect(page.getByText("235건 중 1–11")).toBeVisible();
 
   // 필터 선택 뒤 검색한 상태에서 뒤로 가면 남은 검색 초안도 함께 지워짐
   await page.getByRole("button", { name: "지역", exact: true }).click();
@@ -436,7 +436,7 @@ test("목록: 탭·별칭 찾기·지역(지리순)·특보 구역·페이징·�
   await page.goBack();
   await expect(page).not.toHaveURL(/\bq=/);
   await expect(page.getByLabel("해변 찾기")).toHaveValue("");
-  await expect(page.getByText("222건 중 1–11")).toBeVisible();
+  await expect(page.getByText("235건 중 1–11")).toBeVisible();
   await expectNoA11yViolations(page);
 });
 
@@ -496,7 +496,7 @@ test("상태를 못 받으면 모든 해변이 판단불가 계열 '확인 못 �
     "앱 화면에 영향이 있는지는 여기서 알 수 없어요",
   );
   await expect(alert).toContainText("req-7f3a2c91");
-  await expect(tabButton(page, "판단불가")).toContainText("222");
+  await expect(tabButton(page, "판단불가")).toContainText("235");
   await page.getByLabel("해변 찾기").fill("강문");
   await expect(beachRow(page, "강문해수욕장")).toContainText("확인 못 함");
   await expect(beachRow(page, "강문해수욕장")).not.toContainText("특보 없음");

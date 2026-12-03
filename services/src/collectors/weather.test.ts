@@ -657,11 +657,11 @@ describe("latestBase", () => {
 });
 
 describe("parseWeatherAreas", () => {
-  it("실제 대응표: 격자 154·육상 구역 8·기온 지점 34", () => {
+  it("실제 대응표: 격자 157·육상 구역 8·기온 지점 35", () => {
     const areas = parseWeatherAreas(areasJson);
-    expect(areas.grids).toHaveLength(154);
+    expect(areas.grids).toHaveLength(157);
     expect(areas.land).toHaveLength(8);
-    expect(areas.ta).toHaveLength(34);
+    expect(areas.ta).toHaveLength(35);
   });
 
   it("모양이 틀린 항목이 있으면 멈춤(틀린 목록으로 돌지 않음)", () => {
