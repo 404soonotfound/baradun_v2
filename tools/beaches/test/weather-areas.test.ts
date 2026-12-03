@@ -77,6 +77,18 @@ describe("중기 구역", () => {
     expect(() => midAreaOf(beach("인천", "옹진군"))).toThrow(/앞바다 없음/);
   });
 
+  it("광역시의 군도 같은 이름 기온 지점이 있으면 그 지점: 인천 강화군 → 강화(앞바다가 인천 구와 달라도)", () => {
+    const citySea = new Map([["인천", new Set(["S1251200"])]]);
+    const ganghwa = {
+      ...beach("인천", "강화군"),
+      warningZones: { sea: "S1251100" },
+    };
+    expect(midAreaOf(ganghwa, undefined, citySea)).toEqual({
+      midLand: { regId: "11B00000", name: "서울.인천.경기" },
+      midTa: { regId: "11B20101", name: "강화", rule: "sigungu" },
+    });
+  });
+
   it("같은 이름이 두 시도에 있으면 시도로 가름: 강원 고성 · 경남 고성", () => {
     expect(midAreaOf(beach("강원", "고성군")).midTa.regId).toBe("11D20402");
     expect(midAreaOf(beach("경남", "고성군")).midTa.regId).toBe("11H20404");

@@ -111,7 +111,13 @@ export function midAreaOf(beach, zones = ZONES, citySea = new Map()) {
   const sigungu = beach.region.sigungu.ko;
   const allowed = LAND_BY_SIDO[sido];
   if (!allowed) throw new RangeError(`${beach.id}: 모르는 시도 ${sido}`);
-  const metro = METRO.has(sido);
+  const own = sigungu.replace(/(시|군|구)$/, "");
+  const ownHits = zones.ta.filter(
+    (t) => t.name === own && allowed.includes(landOf(t.regId)),
+  );
+  // 광역시의 군도 같은 이름 기온 지점이 있으면 그 지점(예: 인천 강화군 → 강화). 없을 때만 광역시 지점(인천 옹진군 → 인천)
+  const metro =
+    METRO.has(sido) && !(/군$/.test(sigungu) && ownHits.length === 1);
   if (metro && !/구$/.test(sigungu)) {
     const sea = beach.warningZones?.sea;
     if (!sea || !citySea.get(sido)?.has(sea)) {
@@ -120,7 +126,7 @@ export function midAreaOf(beach, zones = ZONES, citySea = new Map()) {
       );
     }
   }
-  const wanted = metro ? sido : sigungu.replace(/(시|군|구)$/, "");
+  const wanted = metro ? sido : own;
   const hits = zones.ta.filter(
     (t) => t.name === wanted && allowed.includes(landOf(t.regId)),
   );
