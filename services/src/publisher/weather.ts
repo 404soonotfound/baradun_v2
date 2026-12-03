@@ -160,10 +160,18 @@ const WF_PRECIP: Record<string, WeatherPrecip> = {
   "눈/비": "rainSnow",
   소나기: "shower",
 };
+
+// 강수 앞 '한때'(예보 구간 안 일시적 강수, 기상청 예보용어)는 강수 형태를 바꾸지 않아 떼고 읽음
+// 2026-11-28부터 실제 응답에 '흐리고 한때 비'가 옴(#589). 다른 꾸밈말은 근거가 없어 모르는 글자로 둠
+const WF_PRECIP_QUALIFIER = "한때";
 export function parseWf(
   wf: string,
 ): { sky: WeatherSky; precip: WeatherPrecip } | null {
-  const [head, tail, ...rest] = wf.trim().split(/\s+/);
+  const words = wf.trim().split(/\s+/);
+  if (words.length === 3 && words[1] === WF_PRECIP_QUALIFIER) {
+    words.splice(1, 1);
+  }
+  const [head, tail, ...rest] = words;
   if (rest.length > 0 || head === undefined) return null;
   const sky = WF_SKY[head];
   if (sky === undefined) return null;
