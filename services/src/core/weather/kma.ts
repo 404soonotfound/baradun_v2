@@ -293,7 +293,7 @@ const half = (pop: unknown, wf: unknown): MidHalf | undefined =>
       };
 
 // tmFc: 요청한 발표 시각(yyyymmddHHMM, KST). 날짜 = 발표일 + n일
-// 18:00 발표는 5~10일만 있음(4일 칸이 없음) → 없는 날은 넣지 않음(06:00 발표 값을 수집기가 이어 씀)
+// 18:00 발표는 4일 칸이 없을 수 있음(fixtures 2026-11-04 18:00 표본: 5~10일만) → 없는 날은 넣지 않음(수집기가 직전 발표 값을 이어 씀)
 export function parseMidLand(
   body: string,
   regId: string,

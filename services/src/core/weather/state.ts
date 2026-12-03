@@ -299,7 +299,7 @@ export function mergeMid(
   return { land, ta };
 }
 
-// 가장 늦은 발표 시각. 구역의 날짜 중 하나라도 그 발표를 담았으면 받은 것으로 봄(18:00 발표는 4일 칸이 없음)
+// 가장 늦은 발표 시각. 구역의 날짜 중 하나라도 그 발표를 담았으면 받은 것으로 봄(발표마다 담긴 날짜 칸이 다를 수 있음)
 export function latestIssue(
   days: Readonly<Record<string, { issuedAt: string }>> | undefined,
 ): number | null {

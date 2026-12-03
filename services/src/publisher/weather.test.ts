@@ -147,7 +147,7 @@ describe("buildWeather", () => {
   });
 });
 
-describe("오래된 값은 null(2026-11-05 사용자 결정: 단기 12시간·중기 24시간·실황 2시간)", () => {
+describe("오래된 값은 null(2026-11-05 사용자 결정: 발표 2~4번 놓치면 · 단기 12시간·중기 48시간·실황 2시간)", () => {
   it("발표 12시간 뒤 단기예보, 기준 시각 2시간 뒤 실황은 null. 오늘 최저·최고는 그날 내내 유지", () => {
     const later = Date.parse("2026-11-05T05:01:00Z"); // 02:00 발표 + 12시간 1분
     const grid = buildWeather(WEATHER_AREAS, BEACHES, inputs(), later, noLog)
@@ -157,12 +157,20 @@ describe("오래된 값은 null(2026-11-05 사용자 결정: 단기 12시간·�
     expect(grid.today.min).toBe(11);
   });
 
-  it("발표 24시간이 지난 중기 값은 날짜만 두고 모두 null", () => {
-    const later = Date.parse("2026-11-05T21:01:00Z");
+  it("발표 48시간이 지난 중기 값은 날짜만 두고 모두 null(하루 1회 발표를 2번 놓침, #591)", () => {
+    // 48시간 1분 전: KST 11/7 05:59 → 4~6일 = 11/11~11/13, 11/11은 아직 값이 있음
+    const before = Date.parse("2026-11-06T20:59:00Z");
+    const kept = buildWeather(WEATHER_AREAS, BEACHES, inputs(), before, noLog);
+    expect(kept.midLand[LAND]!.days[0]).toMatchObject({
+      date: "2026-11-11",
+      issuedAt: AM06,
+      pop: 10,
+    });
+    // 48시간 1분 뒤: 같은 날짜 칸이 비어짐
+    const later = Date.parse("2026-11-06T21:01:00Z");
     const file = buildWeather(WEATHER_AREAS, BEACHES, inputs(), later, noLog);
-    // KST 11/6 → 4~6일 = 11/10~11/12
     expect(file.midLand[LAND]!.days[0]).toEqual({
-      date: "2026-11-10",
+      date: "2026-11-11",
       issuedAt: null,
       pop: null,
       sky: null,
