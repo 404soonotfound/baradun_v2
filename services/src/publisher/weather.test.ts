@@ -278,5 +278,8 @@ describe("중기 하늘 글자", () => {
     expect(parseWf("흐리고 가끔 비")).toBeNull();
     expect(parseWf("한때 흐리고 비")).toBeNull();
     expect(parseWf("흐리고 한때 황사")).toBeNull();
+    // 물려받은 이름(toString 등)을 표 값으로 읽지 않음
+    expect(parseWf("toString")).toBeNull();
+    expect(parseWf("흐리고 constructor")).toBeNull();
   });
 });
