@@ -68,7 +68,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -118,7 +118,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -163,7 +163,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -271,7 +271,7 @@ jobs:
           URL: ${{ vars.SITE_URL }}
         run: node scripts/check-live-policy.mts "$URL"
       - if: steps.decide.outputs.deploy == 'true'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -370,7 +370,7 @@ jobs:
       - if: steps.decide.outputs.deploy == 'true'
         run: npm run test:e2e -w apps/admin
       - if: steps.decide.outputs.deploy == 'true'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
