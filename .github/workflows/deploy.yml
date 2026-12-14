@@ -64,11 +64,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # OIDC 토큰을 받는 작업이라 캐시를 복원하지 않음(캐시 오염 방지)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -114,11 +114,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # OIDC 토큰을 받는 작업이라 캐시를 복원하지 않음(캐시 오염 방지)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -159,11 +159,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # OIDC 토큰을 받는 작업이라 캐시를 복원하지 않음(캐시 오염 방지)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.INFRA_DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -233,7 +233,7 @@ jobs:
           mapfile -t app_paths <<< "$paths"
           .github/scripts/deploy-plan.sh "$URL" "${app_paths[@]}"
       - if: steps.decide.outputs.deploy == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -271,7 +271,7 @@ jobs:
           URL: ${{ vars.SITE_URL }}
         run: node scripts/check-live-policy.mts "$URL"
       - if: steps.decide.outputs.deploy == 'true'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -336,7 +336,7 @@ jobs:
           mapfile -t app_paths <<< "$paths"
           .github/scripts/deploy-plan.sh "$URL" "${app_paths[@]}"
       - if: steps.decide.outputs.deploy == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -370,7 +370,7 @@ jobs:
       - if: steps.decide.outputs.deploy == 'true'
         run: npm run test:e2e -w apps/admin
       - if: steps.decide.outputs.deploy == 'true'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
           aws-region: ap-northeast-2
